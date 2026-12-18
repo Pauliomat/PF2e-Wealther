@@ -123,7 +123,7 @@ export function createGuidelineComparison() {
                 {
                     formatX: (value) => `L${Math.round(value)}`,
                     // Helper-line labels snap to 100 gp steps.
-                    formatY: (value) => formatGp(Math.round(value / 100) * 100),
+                    formatY: (value) => formatGp(value),
                 },
             ),
         );

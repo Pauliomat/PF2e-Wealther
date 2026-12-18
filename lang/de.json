@@ -1,0 +1,580 @@
+{
+  "WEALther": {
+    "App": {
+      "Title": "Wealther — {party}",
+      "NoParty": "Kein Gruppen-Akteur gefunden. Erstelle einen Gruppen-Akteur (oder öffne dies aus einem Gruppenbogen), um das Gruppenvermögen zu verfolgen."
+    },
+    "Tab": "Vermögen",
+    "Tabs": {
+      "Overview": "Übersicht",
+      "Members": "Mitglieder",
+      "Items": "Gegenstände",
+      "History": "Verlauf",
+      "Settings": "Einstellungen"
+    },
+    "Overview": {
+      "PartyWealth": "Gruppenvermögen",
+      "OfGuideline": "des Richtwerts",
+      "Guideline": "Richtwert",
+      "Difference": "Differenz",
+      "RemainingBudget": "Verbleibendes Budget für diese Stufe",
+      "OverGuideline": "Über dem Richtwert um",
+      "UnderGuideline": "Unter dem Richtwert um",
+      "OnGuideline": "Genau am Richtwert",
+      "Status": {
+        "SeverelyUnder": "Deutlich unter Budget",
+        "Under": "Unter Budget",
+        "SlightlyUnder": "Etwas unter Budget",
+        "OnTrack": "Im Budget",
+        "SlightlyOver": "Etwas über Budget",
+        "Over": "Über Budget",
+        "FarAbove": "Deutlich über Budget"
+      },
+      "Stats": {
+        "Level": "Gruppenstufe",
+        "LevelAuto": "automatisch (aus Mitgliedern)",
+        "LevelManual": "manuell überschrieben",
+        "PartySize": "Gruppengröße",
+        "PartySizeNote": "{count} enthalten",
+        "PartySizeNoteExcluded": "{count} enthalten (+{excluded} ausgeschlossen)",
+        "AveragePerMember": "Durchschnitt pro SC",
+        "ExpectedPerMember": "Erwartet pro SC",
+        "AverageHint": "Durchschnittliches Vermögen pro enthaltenem Mitglied: Gruppenvermögen ÷ Gruppengröße.",
+        "ExpectedHint": "Erwartetes Vermögen pro Mitglied: Richtwert ÷ Gruppengröße.",
+        "Currency": "Bargeld",
+        "CurrencyTotal": "Bargeld",
+        "CurrencyGpNote": "in Goldmünzen",
+        "ItemCount": "Gegenstände",
+        "ItemTypes": "Gegenstandsarten",
+        "UsedUpWealth": "Verbrauchtes Vermögen",
+        "UsedUpManual": "Manueller Eintrag",
+        "UsedUpTracked": "Erfasste Verbrauchsgüter",
+        "UsedUpIncluded": "zum Richtwert gezählt",
+        "UsedUpExcluded": "separat erfasst"
+      },
+      "WealthByType": "Vermögen nach Gegenstandsart",
+      "Drilldown": {
+        "Back": "Zurück zum Gruppenvermögen"
+      },
+      "ConsumablesBreakdown": "Verbrauchsgüter-Aufschlüsselung",
+      "NoConsumables": "Die Gruppe besitzt keine Verbrauchsgüter.",
+      "Note": "Richtwert aus <em>GM Core S. 59, Tabelle 10-9: Gruppenvermögen nach Stufe</em>, kumuliert ab Stufe 0 (15 GM pro SC) bis zur Gruppenstufe. Jede Stufe addiert den Gesamtwert der Tabelle für vier SC plus die angegebene Währung pro zusätzlichem SC für jeden weiteren SC (Paizo) oder den auf die Gruppengröße skalierten Gesamtwert (Gesamtwert ÷ 4 × Gruppengröße, Hausregel). Der zusätzliche permanente Gegenstand und die Verbrauchsgüter werden nicht separat bewertet.",
+      "NoWealth": "Die Gruppe besitzt noch kein Vermögen. Füge Gegenstände oder Münzen zu Gruppenmitgliedern hinzu, um die Aufschlüsselung zu sehen.",
+      "Gauge": {
+        "Hint": "Über 100 % ist normal: veröffentlichte Paizo-Abenteuer geben {typical} etwa 150–200 % des Richtwerts an Beute aus.",
+        "Typical": "typischerweise",
+        "Loot150": "Typischer unterer Bereich der Beute in Paizo-Abenteuern (150 %)",
+        "Loot200": "Typischer oberer Bereich der Beute in Paizo-Abenteuern (200 %)"
+      },
+      "UsedUpLine": "Verbrauchtes Vermögen",
+      "UsedUpHint": "Bereits verbrauchtes oder verkauftes Vermögen; es ist nicht mehr im Inventar der Gruppe.",
+      "UsedUpDrilldown": {
+        "Empty": "Es wurde noch kein verbrauchtes Vermögen erfasst.",
+        "Manual": "Manueller Eintrag",
+        "ManualHint": "Der manuelle Betrag ist eine Moduleinstellung und kann hier nicht gelöscht werden.",
+        "Older": "Älterer erfasster Wert ohne Gegenstandseinträge: {value}",
+        "Date": "Datum",
+        "Item": "Gegenstand",
+        "Owner": "Besitzer",
+        "Value": "Wert",
+        "Delete": "Diesen verbrauchten Gegenstand löschen",
+        "Clear": "Erfassten Verbrauch löschen",
+        "ClearTitle": "Erfassten Verbrauch löschen?",
+        "ClearConfirm": "Alle aufgeschlüsselten Verbrauchseinträge und die erfasste Summe dieser Gruppe löschen? Der manuelle Eintrag ist nicht betroffen.",
+        "SaveError": "Verbrauchtes Vermögen konnte nicht aktualisiert werden."
+      },
+      "IncludingUsedUp": "einschließlich verbrauchtem Vermögen: {percent} %",
+      "Sort": {
+        "Label": "Sortierung",
+        "Title": "Ändern, wie Kategorien und Verbrauchsgüter sortiert werden",
+        "Ascending": "Aufsteigend (klicken für absteigend)",
+        "Descending": "Absteigend (klicken für aufsteigend)",
+        "Share": "Anteil am Vermögen",
+        "Alpha": "alphabetisch",
+        "Length": "Wortlänge"
+      },
+      "Formula": {
+        "Manual": "Manuelles Ziel: {value}",
+        "Paizo": "Paizo-Richtwert (kumulativ)",
+        "Homebrew": "Hausregel-Richtwert (kumulativ)",
+        "Formula": "Eigene Formel (kumulativ)",
+        "Table": "Eigene Tabelle (kumulativ)",
+        "CustomRow": "Stufe {level}: {value} GM",
+        "Base": "15 GM × Gruppengröße ({size})",
+        "Sum": "Σ Stufe 1–{level}",
+        "Compact": "{base} + {sum} = {total}",
+        "PaizoRow": "Stufe {level}: Gesamtwert ({total} GM) + max(0, Gruppengröße ({size}) − 4) × Währung pro zusätzlichem SC ({extra} GM) = {value} GM",
+        "HomebrewRow": "Stufe {level}: Gesamtwert ({total} GM) ÷ 4 × Gruppengröße ({size}) = {value} GM",
+        "LevelsResult": "Σ Stufen 1–{level} = {value}",
+        "TotalLine": "= {start} + ({levels}) = {total}",
+        "Result": "= {start} + {levels} = {total}"
+      }
+    },
+    "Members": {
+      "Title": "Vermögensrangliste der Mitglieder",
+      "Header": {
+        "Member": "Mitglied",
+        "Level": "Stufe",
+        "Wealth": "Vermögen",
+        "Share": "Anteil",
+        "Distribution": "Verteilung",
+        "VsGuideline": "vs. Richtwert",
+        "VsAverage": "vs. Ø",
+        "Include": "Anrechnen"
+      },
+      "TypePC": "SC",
+      "TypeNPC": "NSC",
+      "Excluded": "ausgeschlossen",
+      "AutoExcludedHint": "Automatisch als Gefährte ausgeschlossen; zum manuellen Einbeziehen „Anrechnen“ aktivieren.",
+      "ManualExcludedHint": "Manuell ausgeschlossen; zum erneuten Einbeziehen „Anrechnen“ aktivieren.",
+      "Reason": {
+        "Familiar": "Vertrauter",
+        "Pet": "Tier/Gefährte",
+        "Eidolon": "Eidolon",
+        "Minion": "Diener",
+        "Manual": "ausgeschlossen"
+      },
+      "Average": "Durchschnitt",
+      "Expected": "Erwartet pro Mitglied",
+      "UsedUpChip": "{value} verbraucht",
+      "UsedUpHint": "Bereits verbrauchte Verbrauchsgüter dieses Mitglieds.",
+      "Tooltip": {
+        "Average": "Gruppendurchschnitt",
+        "VsAverage": "vs. Gruppendurchschnitt",
+        "Rank": "Rang {rank} von {total}",
+        "UsedUp": "Verbraucht",
+        "Effective": "Effektives Vermögen",
+        "AverageHeader": "Durchschnittliches Mitgliedsvermögen: {value}",
+        "GuidelineHeader": "Erwartetes Vermögen pro Mitglied: {value}",
+        "GuidelineCell": "Richtwert pro Mitglied: {member} (Gruppe: {party})"
+      },
+      "ColorBasis": {
+        "Mean": "relativ zum Gruppendurchschnitt eingefärbt",
+        "Expected": "relativ zum erwarteten Vermögen pro Mitglied eingefärbt"
+      },
+      "OpenActor": "Charakterbogen öffnen",
+      "NoMembers": "Diese Gruppe hat noch keine Mitglieder. Füge Charaktere zur Gruppe hinzu, um ihr Vermögen zu ordnen."
+    },
+    "Items": {
+      "Title": "Gegenstandsrangliste",
+      "Filter": {
+        "All": "Alle Gegenstände",
+        "Stash": "Gruppenlager",
+        "Member": "Mitglied",
+        "Type": "Typ",
+        "Owner": "Besitzer",
+        "Rarity": "Seltenheit"
+      },
+      "SearchPlaceholder": "Gegenstandsnamen suchen…",
+      "Filters": "Filter",
+      "Options": "Optionen",
+      "Counted": "Angerechnet",
+      "ClearFilters": "Zurücksetzen",
+      "Rank": "#",
+      "Item": "Gegenstand",
+      "Owner": "Besitzer",
+      "Type": "Typ",
+      "Level": "Stufe",
+      "Rarity": "Seltenheit",
+      "Qty": "Anz.",
+      "Value": "Wert",
+      "ShareOfParty": "Vermögen %",
+      "ShowingTop": "Zeige die obersten {shown} von {total} Gegenständen.",
+      "NoItems": "Keine Gegenstände für diesen Filter gefunden.",
+      "Unidentified": "unidentifiziert",
+      "Temporary": "temporär",
+      "Excluded": "nicht gezählt",
+      "UsedUpOther": "Verbrauchtes Vermögen (sonstiges)",
+      "Count": "Anrechnen",
+      "CountHint": "Diesen Gegenstand zum Gruppenvermögen zählen",
+      "SaveError": "Dieser Gegenstand konnte nicht aktualisiert werden.",
+      "ResizeColumn": "Ziehen, um die Spalte zu verbreitern",
+      "HideCoins": "Münzen ausblenden",
+      "ShowCoins": "Anzeigen",
+      "ShowUsedUp": "Verbrauchtes anzeigen",
+      "ShowUsedUpHint": "Verbrauchtes Vermögen und verbrauchte Gegenstände in der Gegenstandsansicht anzeigen. Standardmäßig aus.",
+      "Coins": "Münzen",
+      "CountedFilterHint": "Klicken zum Wechseln: alle Gegenstände → nur angerechnete → nur nicht angerechnete",
+      "CountedFilter": {
+        "All": "Angerechnet: alle",
+        "Counted": "Angerechnet: ja",
+        "Uncounted": "Angerechnet: nein",
+        "AllShort": "Alle",
+        "CountedShort": "Angerechnet",
+        "UncountedShort": "Nicht angerechnet"
+      },
+      "PageOf": "Seite {page} / {pages}",
+      "PageRange": "{start}–{end} von {total}",
+      "Page": {
+        "First": "Erste Seite",
+        "Previous": "Vorherige Seite",
+        "Next": "Nächste Seite",
+        "Last": "Letzte Seite"
+      }
+    },
+    "Categories": {
+      "weapons": "Waffen",
+      "armor": "Rüstung",
+      "shields": "Schilde",
+      "consumables": "Verbrauchsgüter",
+      "currency": "Währung",
+      "valuables": "Wertsachen",
+      "equipment": "Ausrüstung",
+      "containers": "Behälter",
+      "ammo": "Munition",
+      "books": "Bücher",
+      "other": "Sonstiges"
+    },
+    "ItemTypes": {
+      "weapon": "Waffe",
+      "armor": "Rüstung",
+      "shield": "Schild",
+      "consumable": "Verbrauchsgut",
+      "treasure": "Schatz",
+      "equipment": "Ausrüstung",
+      "backpack": "Behälter",
+      "ammo": "Munition",
+      "book": "Buch",
+      "kit": "Set",
+      "melee": "Nahkampf",
+      "other": "Sonstiges"
+    },
+    "ConsumableTypes": {
+      "catalyst": "Katalysator",
+      "drug": "Droge",
+      "elixir": "Elixier",
+      "fulu": "Fulu",
+      "gadget": "Gerät",
+      "mutagen": "Mutagen",
+      "oil": "Öl",
+      "other": "Sonstiges",
+      "poison": "Gift",
+      "potion": "Trank",
+      "scroll": "Schriftrolle",
+      "spell-gem": "Zauberedelstein",
+      "snare": "Falle",
+      "talisman": "Talisman",
+      "toolkit": "Werkzeugset",
+      "wand": "Zauberstab",
+      "bomb": "Bombe"
+    },
+    "Settings": {
+      "Title": "Wealther-Einstellungen (SL)",
+      "Groups": {
+        "wealth": "Gruppe & Mitglieder",
+        "guideline": "Richtwert & Schatz",
+        "usedUp": "Verbrauchtes Vermögen",
+        "history": "Vermögensverlauf",
+        "items": "Gegenstände & Verkauf",
+        "display": "Anzeige & Oberfläche",
+        "runes": "Runenweitergabe"
+      },
+      "Level": {
+        "Label": "Schatzstufe",
+        "Auto": "Automatisch (Gruppenstufe: {level})",
+        "Manual": "Manuell"
+      },
+      "Target": {
+        "Label": "Ziel-Gruppenvermögen",
+        "Auto": "Automatisch (aus Schatztabelle)",
+        "Manual": "Manuell (GM)",
+        "Expected": "Erwartetes Vermögen für eine Gruppe von {size} auf Stufe {level}: <strong>{value}</strong>",
+        "Base": "Basis (4 SC, Stufe {level}): {value}",
+        "PerAdditional": "Pro zusätzlichem SC (geschätzt): {value}",
+        "Additional": "+ {count} zusätzliche SC: {value}",
+        "Scaled": "Hausregel: Basis auf {size} SC skaliert: {value}"
+      },
+      "GuidelineMode": {
+        "Label": "Richtwertberechnung",
+        "Default": "Moduleinstellung verwenden ({mode})",
+        "Paizo": "Paizo-Regeln zur Gruppengröße",
+        "Scaled": "Hausregel: Basis nach Gruppengröße skalieren",
+        "Hint": "Die Hausregel skaliert lediglich den Basisgesamtwert der Stufe (für 4 SC geschrieben) auf die tatsächliche Gruppengröße, ohne die zusätzliche Währung pro weiterem SC."
+      },
+      "UsedUp": {
+        "Label": "Verbrauchtes Vermögen (GM)",
+        "Hint": "Vermögen, das die Gruppe bereits verbraucht, verkauft oder anderweitig ausgegeben hat (getrunkene Tränke, benutzte Schriftrollen, …). Es wird als eigene Kennzahl erfasst und kann optional zum Richtwertvergleich zählen.",
+        "CountToward": "zum Richtwert zählen"
+      },
+      "IncludeStash": "Gruppenlager zum Gruppenvermögen zählen",
+      "ColorBasis": {
+        "Label": "Mitglieder einfärben nach",
+        "Mean": "Abweichung vom Gruppendurchschnitt",
+        "Expected": "Abweichung vom erwarteten Vermögen pro Mitglied"
+      },
+      "ExcludedMembers": {
+        "Label": "Zum Gruppenvermögen gezählte Mitglieder",
+        "Hint": "Nicht markierte Mitglieder werden von Summen, Ranglisten und dem Richtwert zur Gruppengröße ausgeschlossen."
+      },
+      "Reset": "Auf Standard zurücksetzen",
+      "Roadmap": "Optionale Funktionen lassen sich auch in den Foundry-Moduleinstellungen konfigurieren (Spieleinstellungen → Einstellungen konfigurieren → PF2e Wealther).",
+      "Saved": "Wealther-Einstellungen aktualisiert.",
+      "SaveError": "Die Wealther-Einstellung konnte nicht gespeichert werden.",
+      "GuidelineHelp": {
+        "Name": "Richtwertvergleich",
+        "Label": "Vergleichsdiagramm öffnen",
+        "Hint": "Ein Paizo-vs-Hausregel-Diagramm für eine gewählte Gruppengröße. Bei 4 SC sind beide Formeln identisch.",
+        "Title": "Richtwertvergleich",
+        "Intro": "Vergleiche den Richtwert der Paizo-Regeln mit der proportionalen Hausregeloption für eine Standardgruppe mit 4 SC, eine Gruppe mit 6 SC und deine eigenen Werte. (Vergiss nicht zu speichern, damit sie angezeigt werden.) ",
+        "PartySize": "Gruppengröße",
+        "Paizo": "Paizo",
+        "Homebrew": "Hausregel",
+        "PaizoSize": "Paizo ({size} SC)",
+        "HomebrewSize": "Hausregel ({size} SC)",
+        "CustomSize": "Eigene ({size} SC)",
+        "LevelRange": "Stufenbereich",
+        "CompareSize": "Mit Gruppengröße vergleichen",
+        "NoteEqual": "Bei genau 4 SC liefern beide Formeln dieselben Werte.",
+        "NoteDifference": "Bei {size} SC endet der Hausregel-Richtwert auf Stufe {level} {value} {direction} als bei Paizo.",
+        "CustomNote": "Die eigene Formel/Tabelle aus deinen Richtwerteinstellungen wird als zusätzliche Linien angezeigt.",
+        "More": "höher",
+        "Less": "niedriger"
+      },
+      "ResetMenu": {
+        "Name": "Wealther-Einstellungen",
+        "Label": "Wealther-Einstellungen zurücksetzen",
+        "MenuHint": "Öffnet ein Menü mit einer Schaltfläche, die jede Wealther-Einstellung auf ihren Standardwert zurücksetzt.",
+        "Title": "Wealther-Einstellungen zurücksetzen",
+        "Body": "Setze jede Wealther-Einstellung, die du ändern darfst, auf ihren Standard zurück. Nur-SL-Einstellungen (Welt) kann nur eine SL zurücksetzen; persönliche Anzeigeeinstellungen werden für die aktuelle Person zurückgesetzt.",
+        "Button": "Auf Standard zurücksetzen",
+        "Hint": "Dies löscht keine gruppenspezifischen Ein-/Ausschlussentscheidungen von Mitgliedern.",
+        "Done": "{reset} Einstellung(en) zurückgesetzt; {skipped} konnten von dir nicht geändert werden.",
+        "ChangedCount": "{count} Einstellung(en) geändert",
+        "SkippedCount": "{count} Einstellung(en) konnten von dir nicht geändert werden",
+        "NothingChanged": "Nichts zurückzusetzen - alle Einstellungen haben bereits ihre Standardwerte."
+      },
+      "Module": {
+        "AttributeUsedUpToMembers": {
+          "Name": "Verbrauchtes Vermögen Mitgliedern zuordnen",
+          "Hint": "(Nur SL) Addiere das erfasste verbrauchte Vermögen jedes Mitglieds zu dessen individuellem Vermögen, Anteil und Richtwertvergleich und zeige es in der Mitgliederzeile. Standardmäßig an."
+        },
+        "AutoExcludeCompanions": {
+          "Name": "Gefährten automatisch ausschließen",
+          "Hint": "(Nur SL) Vertraute, Tiere und Eidolons aus dem Companion Compendium zählen standardmäßig nicht zum Gruppenvermögen. Sie können über das Kästchen „Anrechnen“ im Mitglieder-Tab manuell einbezogen werden."
+        },
+        "CountTemporaryItems": {
+          "Name": "Temporäre Gegenstände zählen",
+          "Hint": "(Nur SL) Temporäre Gegenstände (hergestellt, infundiert oder durch Zauber erzeugt) bleiben standardmäßig außen vor. Aktivieren, um sie anhand ihres Quellpreises zu zählen, da das PF2e-System ihren vorbereiteten Preis auf 0 setzt."
+        },
+        "PerItemExclusion": {
+          "Name": "Ausschluss einzelner Gegenstände",
+          "Hint": "(Nur SL) Zeigt im Gegenstände-Tab ein Kästchen „Anrechnen“ pro Gegenstand, damit einzelne Gegenstände aus dem Gruppenvermögen herausfallen können."
+        },
+        "HideGuidelineFromPlayers": {
+          "Name": "Richtwert vor Spielern verbergen",
+          "Hint": "(Nur SL) Verbirgt Richtwert, Differenz, Budgetbalken und Statusanzeige vor Spielern. Gruppenvermögen und Mitgliederaufschlüsselung bleiben sichtbar. Standardmäßig aus."
+        },
+        "GuidelineMode": {
+          "Name": "Richtwertberechnung",
+          "Hint": "(Nur SL) Wie das erwartete Gruppenvermögen berechnet wird. Die Hausregeloption ist meist etwas großzügiger und empfohlen, wenn du nicht die exakte Paizo-Währung pro SC brauchst. Sie ändert nur die Basis des Gruppenvermögens, damit sie fairer mit der Anzahl der Spielercharaktere skaliert.",
+          "Paizo": "Paizo: Gesamtwert + Währung pro zusätzlichem SC",
+          "Scaled": "Hausregel: 4-SC-Gesamtwert nach Gruppengröße skalieren",
+          "Formula": "Eigene Formel",
+          "Table": "Eigene Tabelle nach Stufe"
+        },
+        "GuidelineBoost": {
+          "Name": "Richtwert-Verstärkung",
+          "Hint": "(Nur SL) Multipliziert den Paizo- oder proportionalen Richtwert (zum Beispiel ×1,2 oder ×1,4). Wird bei eigener Formel/Tabelle ignoriert."
+        },
+        "GuidelineFormula": {
+          "Name": "Eigene Richtwertformel",
+          "Hint": "(Nur SL) Formel pro Stufe. Variablen: total, partySize, level, currency, perAdditionalPc, paizo, scaled, base. Beispiel: total / 4 * partySize * 1.2. Unterstützt + - * / % ( ), min, max, round, floor, ceil, abs, sqrt und clamp."
+        },
+        "GuidelineTable": {
+          "Name": "Eigene Richtwerttabelle",
+          "Hint": "(Nur SL) Kommagetrennte GM pro Stufe, Stufe 1 zuerst. Beispiel für die normale 4-SC-Tabelle: 175, 300, 500, 850, 1350, 2000, 2900, 4000, 5700, 8000, 11500, 16500, 25000, 36500, 54500, 82500, 128000, 208000, 355000, 490000"
+        },
+        "TreasureLevel": {
+          "Name": "Schatzstufe überschreiben",
+          "Hint": "(Nur SL) Eine feste Stufe für den Richtwert statt der Gruppenstufe verwenden. 0 = Gruppenstufe verwenden."
+        },
+        "TargetWealthOverride": {
+          "Name": "Ziel-Gruppenvermögen überschreiben (GM)",
+          "Hint": "(Nur SL) Gegen diesen festen Goldwert statt den Richtwert der Schatztabelle vergleichen. 0 = Richtwert verwenden."
+        },
+        "GaugeMaxPercent": {
+          "Name": "Maximum der Budgetanzeige (%)",
+          "Hint": "Maximum der Vermögensanzeige. Die Standard-250 % lassen Raum für typische Abenteuerbeute (150–200 %)."
+        },
+        "GaugeLootMarkers": {
+          "Name": "Paizo-Beutemarkierungen anzeigen",
+          "Hint": "Markierungen bei 150 % und 200 % des Richtwerts, dem typischen Beutebereich veröffentlichter Paizo-Abenteuer."
+        },
+        "ScrollIndicators": {
+          "Name": "Scroll-Indikatoren",
+          "Hint": "Kleine Pfeile oben/unten in einem Wealther-Tab anzeigen, wenn durch Scrollen mehr Inhalt erreichbar ist."
+        },
+        "SortableItemHeaders": {
+          "Name": "Sortierbare Tabellenköpfe",
+          "Hint": "Klicke im Gegenstände-Tab auf einen Spaltenkopf, um danach zu sortieren (Standard: Anteil am Gruppenvermögen)."
+        },
+        "ColorBlindMode": {
+          "Name": "Farbenblindheits-Unterstützung",
+          "Hint": "Farbpaletten verwenden, die bei verschiedenen Arten von Farbsehschwäche leichter zu unterscheiden sind. Dies ist eine Anzeigeeinstellung pro Person.",
+          "Off": "Standardfarben",
+          "RedGreen": "Rot-Grün-Schwäche (Deuteranopie/Protanopie)",
+          "BlueYellow": "Blau-Gelb-Schwäche (Tritanopie)",
+          "Monochrome": "Monochrom / hoher Kontrast"
+        },
+        "ColorBlindUserColors": {
+          "Name": "Farbenblind-Palette auf Benutzerfarben anwenden",
+          "Hint": "Auch für Spieler-/Mitgliedsfarben im Verlaufsdiagramm und in den Besitzer-Diagrammen des verbrauchten Vermögens die farbenblindsichere Palette verwenden. Gilt nur, wenn ein Farbenblind-Modus gewählt ist."
+        },
+        "HideRarityColumn": {
+          "Name": "Seltenheitsspalte ausblenden",
+          "Hint": "Blendet die Seltenheitsspalte im Gegenstände-Tab aus und zeigt die Seltenheitsfarbe stattdessen am Gegenstandsnamen. Standardmäßig an."
+        },
+        "CurrencyInGp": {
+          "Name": "Währung in GM anzeigen",
+          "Hint": "Das Bargeld der Gruppe als einzelnen Goldmünzenwert statt PM/GM/SM/KM anzeigen."
+        },
+        "UsedUpWealth": {
+          "Name": "Verbrauchtes Vermögen (GM)",
+          "Hint": "(Nur SL) Vermögen, das die Gruppe bereits verbraucht, verkauft oder ausgegeben hat (getrunkene Tränke, benutzte Schriftrollen, …). Wird in der Übersicht als eigene Kennzahl angezeigt."
+        },
+        "UsedUpCountsTowardGuideline": {
+          "Name": "Verbrauchtes Vermögen zählen",
+          "Hint": "(Nur SL) Verbrauchtes Vermögen wie einen normalen Gegenstand zum Gruppen- und Mitgliedsvermögen (und damit zum Richtwertvergleich) zählen."
+        },
+        "TrackConsumableUse": {
+          "Name": "Verbrauchte Gegenstände erfassen",
+          "Hint": "(Nur SL) Den Wert verbrauchter Verbrauchsgüter automatisch zum verbrauchten Vermögen addieren. Temporäre/infundierte Gegenstände (etwa tägliche Alchemisten-Vorbereitungen) werden ignoriert."
+        },
+        "NotifyConsumableUse": {
+          "Name": "Chatnachricht für verbrauchte Gegenstände",
+          "Hint": "(Nur SL) Eine geflüsterte Chatnachricht an die SL senden, wenn ein Verbrauchsgut zum verbrauchten Vermögen hinzugefügt wird."
+        },
+        "ConsumedLogMaxEntries": {
+          "Name": "Limit für das Verbrauchsprotokoll",
+          "Hint": "(Nur SL) Maximale Anzahl aufgeschlüsselter Verbräuche pro Akteur für die Details des verbrauchten Vermögens. Standard ist 50; ältere Einträge werden zuerst verworfen."
+        },
+        "HistoryMaxEntries": {
+          "Name": "Limit für den Vermögensverlauf",
+          "Hint": "(Nur SL) Maximale Anzahl gespeicherter Vermögens-Snapshots pro Gruppe. Ältere Snapshots werden zuerst verworfen."
+        },
+        "HistoryAutoSnapshot": {
+          "Name": "Automatische Vermögens-Snapshots",
+          "Hint": "(Nur SL) Während die Welt läuft, erfasst die aktive SL im konfigurierten Intervall einen Snapshot pro Gruppe. Standardmäßig an."
+        },
+        "HistoryAutoInterval": {
+          "Name": "Intervall für automatische Snapshots",
+          "Hint": "(Nur SL) Wie oft ein automatischer Vermögens-Snapshot erfasst wird. Die Prüfung läuft einmal pro Minute und schreibt nur, wenn das Intervall abgelaufen ist.",
+          "Choices": {
+            "15m": "15 Minuten",
+            "30m": "30 Minuten",
+            "1h": "1 Stunde",
+            "2h": "2 Stunden",
+            "4h": "4 Stunden",
+            "8h": "8 Stunden",
+            "12h": "12 Stunden",
+            "24h": "24 Stunden"
+          }
+        },
+        "RuneSharingNotes": {
+          "Name": "SL-Notiz zur Runenweitergabe",
+          "Hint": "Experimentell: Fügt Runenweitergabe-Gegenständen wie Doppelringen und Bandolieren eine SL-Notiz mit ItemAlteration-Beispielen hinzu."
+        },
+        "RuneCopyRuleElement": {
+          "Name": "WealtherRuneCopy-Regel-Element aktivieren",
+          "Hint": "(Nur SL) Experimentell: Registriert ein Regel-Element, das zur Laufzeit Runen von einem Gegenstand auf einen anderen kopiert."
+        },
+        "PartySheetTabIcons": {
+          "Name": "Symbole in den Gruppenbogen-Tabs",
+          "Hint": "Fügt eine Münze vor dem Vermögens-Tab und passende Symbole vor den eigenen Tabs des Gruppenbogens (Übersicht, Erkundung, Lager, …) anhand ihrer Namen hinzu. Standardmäßig aus."
+        },
+        "PieChartHover": {
+          "Name": "Hover-Hervorhebung im Kreisdiagramm",
+          "Hint": "Beim Überfahren eines Donut-Segments wird der passende Legendeneintrag hervorgehoben (und umgekehrt) und der Kategoriename angezeigt."
+        },
+        "IncludeStashByDefault": {
+          "Name": "Gruppenlager einbeziehen",
+          "Hint": "(Nur SL) Das Lager des Gruppen-Akteurs zum Gruppenvermögen zählen."
+        },
+        "ColorBasisDefault": {
+          "Name": "Farbskala der Mitglieder",
+          "Hint": "Ob das Mitgliedsvermögen relativ zum Gruppendurchschnitt oder zum erwarteten Vermögen pro Mitglied eingefärbt wird."
+        },
+        "MaxRankedItems": {
+          "Name": "Gegenstände pro Seite",
+          "Hint": "Wie viele Zeilen der Gegenstände-Tab pro Seite anzeigt."
+        },
+        "SellFromPartyStash": {
+          "Name": "Aus dem Gruppenlager verkaufen",
+          "Hint": "(Nur SL) Fügt jedem Gegenstand im Lager-Tab des Gruppenbogens eine Münzschaltfläche hinzu. Klick verkauft ein Stück, Alt+Klick den ganzen Stapel. Schätze werden immer zu 100 % verkauft.",
+          "DisabledByMarks": "Deaktiviert, weil die Einstellung „Aus dem Gruppenlager verkaufen“ von Marks Mod aktiv ist."
+        },
+        "SellValuePercent": {
+          "Name": "Verkaufswert von Gegenständen (%)",
+          "Hint": "(Nur SL) Prozentsatz des Gegenstandswerts, den man beim Verkauf nicht-schatzhafter Gegenstände aus dem Gruppenbogen erhält. Schätze werden immer zu 100 % verkauft."
+        }
+      }
+    },
+    "RuneNote": {
+      "Title": "Runenweitergabe (SL)",
+      "Intro": "Automatisiere diesen Gegenstand mit Regel-Elementen. Ersetze die IDs durch die IDs deiner Gegenstände:",
+      "Hint": "<code>WealtherRuneCopy</code> kopiert Potenz/Striking auf Waffen und Potenz/Resilient auf Rüstungen; optional begrenzt <code>\"properties\":[\"potency\",\"striking\"]</code> dies. <code>{item|id}</code> wird zum Gegenstand aufgelöst, der die Regel trägt."
+    },
+    "ConsumableUsed": {
+      "Chat": "{actor} hat {item} im Wert von {value} verbraucht. Das verbrauchte Vermögen beträgt jetzt {total}."
+    },
+    "ConsumedLog": {
+      "Full": "Das Verbrauchsprotokoll von {actor} ist voll (Limit: {limit}); {discarded} alte Einträge wurden verworfen. Das Standardlimit ist 50 und kann in den Wealther-Moduleinstellungen geändert werden."
+    },
+    "Common": {
+      "On": "an",
+      "Off": "aus"
+    },
+    "History": {
+      "Title": "Vermögensverlauf",
+      "Record": "Snapshot erfassen",
+      "AddBaseline": "Baseline-Snapshot hinzufügen",
+      "UpdateBaseline": "Baseline-Snapshot aktualisieren",
+      "Clear": "Löschen",
+      "Empty": "Noch keine Snapshots. Erfasse einen, um das Gruppenvermögen über die Zeit zu verfolgen.",
+      "Snapshots": "Snapshots",
+      "SnapshotsOf": "Snapshots {count} von {limit}",
+      "SnapshotsHint": "Das Verlaufslimit kann in den Wealther-Moduleinstellungen geändert werden.",
+      "SinceFirst": "Seit Beginn",
+      "Latest": "Aktuell",
+      "Series": {
+        "Total": "Gruppenvermögen",
+        "Guideline": "Richtwert",
+        "UsedUp": "Verbrauchtes Vermögen"
+      },
+      "BandTitle": "Stufe {level} · Richtwert {value}",
+      "GuidelineBands": "Graue Linien zeigen den Richtwert für jede Gruppenstufe bei aktueller Gruppengröße.",
+      "LimitReached": "Der Vermögensverlauf hat sein Limit von {limit} Snapshots erreicht. Ältere Snapshots werden verworfen. Das Limit kann in den Wealther-Moduleinstellungen geändert werden.",
+      "LimitDiscarded": "Limit des Vermögensverlaufs erreicht: {similar} ähnliche und {oldest} ältere Snapshots verworfen. Das Limit ist {limit} und kann in den Wealther-Moduleinstellungen geändert werden.",
+      "Legend": {
+        "Main": "Gruppe",
+        "Members": "Mitglieder",
+        "Categories": "Kategorien",
+        "ToggleGroup": "Klicken, um diese ganze Gruppe ein- oder auszublenden"
+      },
+      "Table": {
+        "Date": "Datum",
+        "Level": "Stufe",
+        "Size": "Größe",
+        "Wealth": "Vermögen",
+        "Guideline": "Richtwert",
+        "Ratio": "Verhältnis",
+        "UsedUp": "Verbraucht"
+      },
+      "Delete": "Snapshot löschen",
+      "ClearTitle": "Vermögensverlauf löschen?",
+      "ClearConfirm": "Alle erfassten Vermögens-Snapshots dieser Gruppe löschen? Dies kann nicht rückgängig gemacht werden.",
+      "SaveError": "Der Vermögensverlauf konnte nicht gespeichert werden."
+    },
+    "Sell": {
+      "TooltipTreasure": "1× {name} für {value} verkaufen (Schätze zum vollen Wert). Alt+Klick verkauft alle {count}.",
+      "TooltipPercent": "1× {name} für {value} verkaufen ({percent} % des Werts von {original}). Alt+Klick verkauft alle {count}.",
+      "Error": "Dieser Gegenstand konnte nicht verkauft werden."
+    },
+    "Currency": {
+      "PP": "PM",
+      "GP": "GM",
+      "SP": "SM",
+      "CP": "KM"
+    }
+  }
+}

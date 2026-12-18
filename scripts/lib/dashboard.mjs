@@ -13,6 +13,7 @@ import {
     WEALTH_CATEGORIES,
     budgetStatus,
     categoryLabel,
+    colorBlindMode,
     consumableTypeLabel,
     divergingColor,
     escapeHtml,
@@ -1805,12 +1806,11 @@ export function buildDashboard(party, context = {}) {
                 formula: data.options.guidelineFormula,
                 table: data.options.guidelineTable,
             }).expected;
-            // Snap the reference lines to clean 100 gp steps.
-            const value = Math.round(raw / 100) * 100;
+            // Keep the exact guideline value for the level reference lines.
             referenceLines.push({
-                y: value * 100,
+                y: raw * 100,
                 label: `L${lvl}`,
-                title: F("History.BandTitle", { level: lvl, value: formatGp(value) }),
+                title: F("History.BandTitle", { level: lvl, value: formatGp(raw) }),
                 emphasis: lvl === data.level,
             });
         }
@@ -1818,7 +1818,9 @@ export function buildDashboard(party, context = {}) {
         wrapper.appendChild(
             lineChart(visibleSeries, {
                 formatX: (timestamp) => historyDate(timestamp, { dateOnly: true }),
-                formatY: (copper) => formatCopperAsGp(copper),
+                // Only the helper labels snap to 100 gp; the guideline and
+                // wealth lines keep their exact values and positions.
+                formatY: (copper) => formatCopperAsGp(Math.round(copper / 10_000) * 10_000),
                 referenceLines,
             }),
         );
@@ -2807,8 +2809,13 @@ function userColorForActor(actor) {
 function distinctMemberColors(uuids, actorByUuid) {
     const used = new Set();
     const colors = new Map();
+    // Optionally replace raw user colors with the color-blind-safe palette.
+    const safeUserColors =
+        setting(SETTING.colorBlindUserColors) && colorBlindMode() !== "off";
     for (const uuid of uuids) {
-        let color = userColorForActor(actorByUuid.get(uuid));
+        let color = safeUserColors
+            ? subcategoryColor(uuid)
+            : userColorForActor(actorByUuid.get(uuid));
         let attempt = 0;
         while (!color || used.has(color)) {
             color = subcategoryColor(`${uuid}:${attempt}`);

@@ -11,7 +11,7 @@
  * disabled in Foundry's settings.
  */
 
-import { L, F } from "./constants.mjs";
+import { F, formatCopperAsGp, L } from "./constants.mjs";
 import {
     consumeSettingHighlight,
     injectSettingsGroupHeaders,
@@ -187,13 +187,13 @@ export function injectStashSellButtons(app, root) {
         const tooltip = isTreasure
             ? F("Sell.TooltipTreasure", {
                   name: item.name,
-                  value: formatCopper(unitValue),
+                  value: formatCopperAsGp(unitValue),
                   count: quantity,
               })
             : F("Sell.TooltipPercent", {
                   name: item.name,
-                  value: formatCopper(unitValue),
-                  original: formatCopper(unitCopper),
+                  value: formatCopperAsGp(unitValue),
+                  original: formatCopperAsGp(unitCopper),
                   percent,
                   count: quantity,
               });
@@ -208,17 +208,6 @@ export function injectStashSellButtons(app, root) {
         // Put it first so it sits directly after the bulk column.
         controls.prepend(button);
     }
-}
-
-/**
- * Format copper as a compact gp value (local helper to avoid a cycle with the
- * dashboard's formatting).
- * @param {number} copper
- * @returns {string}
- */
-function formatCopper(copper) {
-    const gp = (copper || 0) / 100;
-    return `${gp.toLocaleString(undefined, { maximumFractionDigits: 2 })} gp`;
 }
 
 /** Roots that already have a mutation observer watching for stash re-renders. */

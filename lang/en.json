@@ -416,6 +416,10 @@
           "BlueYellow": "Blue-yellow color blindness (tritanopia)",
           "Monochrome": "Monochrome / high contrast"
         },
+        "ColorBlindUserColors": {
+          "Name": "Apply color-blind palette to user colors",
+          "Hint": "Also use the color-blind-safe palette for player/member colors in the History graph and used-up owner pies. Only applies when a color-blind mode is selected."
+        },
         "HideRarityColumn": {
           "Name": "Hide rarity column",
           "Hint": "Hide the Rarity column in the Items table and show the rarity color on the item name instead. On by default."
@@ -454,7 +458,17 @@
         },
         "HistoryAutoInterval": {
           "Name": "Automatic snapshot interval",
-          "Hint": "(GM only) How often an automatic wealth snapshot is recorded. The check runs once a minute and only writes when the interval has elapsed."
+          "Hint": "(GM only) How often an automatic wealth snapshot is recorded. The check runs once a minute and only writes when the interval has elapsed.",
+          "Choices": {
+            "15m": "15 minutes",
+            "30m": "30 minutes",
+            "1h": "1 hour",
+            "2h": "2 hours",
+            "4h": "4 hours",
+            "8h": "8 hours",
+            "12h": "12 hours",
+            "24h": "24 hours"
+          }
         },
         "RuneSharingNotes": {
           "Name": "Rune-sharing GM notes",

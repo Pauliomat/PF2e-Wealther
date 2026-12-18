@@ -134,7 +134,7 @@ const DIVERGING_STOPS = {
  * Active per-user color-blind mode.
  * @returns {"off"|"redGreen"|"blueYellow"|"monochrome"}
  */
-function colorBlindMode() {
+export function colorBlindMode() {
     try {
         const mode = game.settings.get("pf2e-wealther", "colorBlindMode");
         return ["redGreen", "blueYellow", "monochrome"].includes(mode) ? mode : "off";
@@ -288,10 +288,24 @@ export function clamp(value, min, max) {
  */
 const NUMBER_FORMAT = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
+/**
+ * Localized currency abbreviation with an English fallback.
+ * @param {"PP"|"GP"|"SP"|"CP"} key
+ * @param {string} fallback
+ * @returns {string}
+ */
+function currencyUnit(key, fallback) {
+    try {
+        return game.i18n.localize(`WEALther.Currency.${key}`) || fallback;
+    } catch {
+        return fallback;
+    }
+}
+
 export function formatCopperAsGp(copper) {
     const gp = (copper || 0) / 100;
     const rounded = Math.round(gp * 100) / 100;
-    return `${NUMBER_FORMAT.format(rounded)} gp`;
+    return `${NUMBER_FORMAT.format(rounded)} ${currencyUnit("GP", "gp")}`;
 }
 
 /**
@@ -301,7 +315,7 @@ export function formatCopperAsGp(copper) {
  */
 export function formatGp(gp) {
     const value = Math.round((Number(gp) || 0) * 100) / 100;
-    return `${NUMBER_FORMAT.format(value)} gp`;
+    return `${NUMBER_FORMAT.format(value)} ${currencyUnit("GP", "gp")}`;
 }
 
 /**
@@ -317,10 +331,10 @@ export function formatCopper(copper) {
     const sp = Math.floor((total % 100) / 10);
     const cp = total % 10;
     const parts = [];
-    if (pp) parts.push(`${pp.toLocaleString()} pp`);
-    if (gp || parts.length === 0) parts.push(`${gp.toLocaleString()} gp`);
-    if (sp) parts.push(`${sp} sp`);
-    if (cp) parts.push(`${cp} cp`);
+    if (pp) parts.push(`${pp.toLocaleString()} ${currencyUnit("PP", "pp")}`);
+    if (gp || parts.length === 0) parts.push(`${gp.toLocaleString()} ${currencyUnit("GP", "gp")}`);
+    if (sp) parts.push(`${sp} ${currencyUnit("SP", "sp")}`);
+    if (cp) parts.push(`${cp} ${currencyUnit("CP", "cp")}`);
     return parts.join(", ");
 }
 

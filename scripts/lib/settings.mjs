@@ -31,6 +31,7 @@ export const SETTING = Object.freeze({
     sortableItemHeaders: "sortableItemHeaders",
     hideRarityColumn: "hideRarityColumn",
     colorBlindMode: "colorBlindMode",
+    colorBlindUserColors: "colorBlindUserColors",
     currencyInGp: "currencyInGp",
     usedUpWealth: "usedUpWealth",
     usedUpCountsTowardGuideline: "usedUpCountsTowardGuideline",
@@ -70,6 +71,7 @@ export const SETTING_DEFAULTS = Object.freeze({
     sortableItemHeaders: true,
     hideRarityColumn: true,
     colorBlindMode: "off",
+    colorBlindUserColors: false,
     currencyInGp: true,
     usedUpWealth: 0, // gp already consumed/sold by the party
     usedUpCountsTowardGuideline: true,
@@ -426,6 +428,7 @@ const SETTING_GROUPS = Object.freeze({
     items: ["countTemporaryItems", "perItemExclusion", "sellFromPartyStash", "sellValuePercent"],
     display: [
         "colorBlindMode",
+        "colorBlindUserColors",
         "currencyInGp",
         "gaugeLootMarkers",
         "gaugeMaxPercent",
@@ -593,6 +596,13 @@ export function registerSettings() {
         },
     });
 
+    register(SETTING.colorBlindUserColors, {
+        name: "WEALther.Settings.Module.ColorBlindUserColors.Name",
+        hint: "WEALther.Settings.Module.ColorBlindUserColors.Hint",
+        type: Boolean,
+        default: SETTING_DEFAULTS.colorBlindUserColors,
+    });
+
     register(SETTING.hideRarityColumn, {
         name: "WEALther.Settings.Module.HideRarityColumn.Name",
         hint: "WEALther.Settings.Module.HideRarityColumn.Hint",
@@ -664,14 +674,14 @@ export function registerSettings() {
         type: String,
         default: SETTING_DEFAULTS.historyAutoInterval,
         choices: {
-            "0.25": "15 minutes",
-            "0.5": "30 minutes",
-            "1": "1 hour",
-            "2": "2 hours",
-            "4": "4 hours",
-            "8": "8 hours",
-            "12": "12 hours",
-            "24": "24 hours",
+            "0.25": "WEALther.Settings.Module.HistoryAutoInterval.Choices.15m",
+            "0.5": "WEALther.Settings.Module.HistoryAutoInterval.Choices.30m",
+            "1": "WEALther.Settings.Module.HistoryAutoInterval.Choices.1h",
+            "2": "WEALther.Settings.Module.HistoryAutoInterval.Choices.2h",
+            "4": "WEALther.Settings.Module.HistoryAutoInterval.Choices.4h",
+            "8": "WEALther.Settings.Module.HistoryAutoInterval.Choices.8h",
+            "12": "WEALther.Settings.Module.HistoryAutoInterval.Choices.12h",
+            "24": "WEALther.Settings.Module.HistoryAutoInterval.Choices.24h",
         },
     });
 
