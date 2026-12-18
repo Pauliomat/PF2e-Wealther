@@ -6,7 +6,8 @@ Wealther adds a **Wealth** tab to the PF2e party sheet (and a standalone window 
 
 ## Installation
 
-1. Install it from the manifest URL in Foundry's Add-on Modules → Install Module, paste the manifest URL: https://github.com/Pauliomat/PF2e-Wealther/releases/latest/download/module.json 
+1. Install it from the manifest URL in Foundry's Add-on Modules → Install Module, paste the manifest URL:    
+`https://github.com/Pauliomat/PF2e-Wealther/releases/latest/download/module.json`    
 2. Restart Foundry and enable **PF2e Wealther** in your world.
 
 Requires Foundry VTT **v14** (verified on 14.371) and the **PF2e system**.
