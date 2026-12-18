@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.20.0
+
+- Added a German localization (`lang/de.json`), registered in the manifest. History interval labels and currency units are localized too.
+
+## 2.19.0
+
+- Added a per-user option to apply the selected color-blind palette to user/member colors in the History graph and used-up owner pies.
+
+## 2.18.0
+
+- History: only the y-axis helper labels snap to 100 gp; the L1–L20 guideline reference lines keep their exact values and hover titles.
+- The guideline comparison graph keeps exact helper labels as well.
+
 ## 2.17.0
 
 - Member colors are now guaranteed distinct: assigned user colors are kept, but duplicates or missing users fall back to a deterministic per-actor color instead of one shared color.

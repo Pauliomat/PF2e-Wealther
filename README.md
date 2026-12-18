@@ -68,6 +68,8 @@ Then:
 
 The Paizo table's Total Value already includes the four base PCs' permanent items, consumables and currency, so only the listed extra currency is added per additional PC. The homebrew option counts every PC as an equal share and scales the whole total. Invalid formulas fall back to the proportional value.
 
+![Guideline comparison](pics/Guideline-Comparison.png)
+
 The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`. The gauge maps that ratio onto 0–250%.
 
 ## Feature list
@@ -93,6 +95,8 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 
 ### Overview tab
 
+![Overview tab](pics/Overview-Tab.png)
+
 - Budget gauge from 0–250% with a marker at 100% and optional markers at 150% and 200% (typical Paizo adventure loot).
 - Seven-step status scale from *severely under budget* to *far above budget*.
 - Party wealth, guideline and difference headline figures.
@@ -106,6 +110,8 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 
 ### Members tab
 
+![Members tab](pics/Member-Tab.png)
+
 - Wealth ranking of every party member, richest first.
 - Diverging color coding (red = below, green = on target, blue = above) relative to the party average or expected wealth per member.
 - Per-member wealth distribution bar, share of party wealth, color-coded difference to the party average and difference to the expected wealth per member.
@@ -114,6 +120,8 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Exclusion reasons are shown (familiar, eidolon, manual, …).
 
 ### Items tab
+
+![Items tab](pics/Item-Table.png)
 
 - Paged table of all items with one compact filter panel: combinable type, owner and rarity filters, plus counted-status options.
 - Name search field.
@@ -125,6 +133,8 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Per-item Count checkbox to exclude an item from the wealth total.
 
 ### History tab
+
+![History tab](pics/History-Tab.png)
 
 - Records compact wealth snapshots on the party actor (total wealth, guideline, used-up wealth, currency, level and party size).
 - Multi-series line chart plus a snapshot table with ratio and per-entry delete. Static grey reference lines show the guideline for each party level at the current party size, independent of the stored snapshots; hovering a line or label shows its value.
@@ -186,8 +196,6 @@ When the GM note option is enabled, opening a rune-sharing item shows a compact 
 Optional: `"properties":["potency","striking"]`.
 
 ## Future plans
-- Add pictures to the README to showcase the UI of the module
-- Fix the graphs y-axis to only accept values cleanly divisible by 100
 - Add a buyers suggestion based on the rules of PF2e, (Fundamental items like rune upgrades for armor and weapons,... and other kinds of items depending on class, free character/party wealth/wealth distribution)
 - Add a (gm only) Loot generator based on the aforementioned item suggestion feature to be able sprinkle loot into containers throughout the campaigns level progression.
 
@@ -227,6 +235,7 @@ await game.pf2eWealther.resetConsumedWealth(partyActor);
 
 - Foundry VTT **v14** (verified 14.371)
 - Pathfinder Second Edition system **v7+** (rune-property names are handled for 7.x and 8.x)
+- Languages: English and German
 - Optional integration with **Marks Mod** (`marks-mods`) since one feature (stash selling) overlaps
 
 ## Credits
