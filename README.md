@@ -4,7 +4,75 @@ A Foundry VTT **v14** module for the **Pathfinder Second Edition** system that t
 
 Wealther adds a **Wealth** tab to the PF2e party sheet (and a standalone window via `game.pf2eWealther.open()`). It shows where every copper is, who holds it, how the party compares to the guideline for its level, and what the party can still be given before it runs over budget.
 
+## Installation
+
+1. Install it from the manifest URL in Foundry's Add-on Modules → Install Module, paste the manifest URL: https://github.com/Pauliomat/PF2e-Wealther/releases/latest/download/module.json 
+2. Restart Foundry and enable **PF2e Wealther** in your world.
+
+Requires Foundry VTT **v14** (verified on 14.371) and the **PF2e system**.
+
+## Problems this module aims to solve
+
+### For GMs
+
+- **Visualization instead of spreadsheets.** Party wealth and the treasure guideline are tracked from the actual actor inventories automatically and compiled for easy viewing.
+- **Know the budget at a glance.** See whether the party is under, on or far above the guideline, and how much loot is still reasonable for the level.
+- **Reference to the guideline, aka what "above 100%" means.** Gauge markers and hints show that 150–200% is normal for published adventures.
+- **See where the money actually is.** Per-member shares, item rankings and category breakdowns make it obvious who is carrying the party's fortune.
+- **Handle loot quickly.** Sell from the stash without setting permission for players, record used-up wealth, and keep the guideline comparison honest.
+- **Semi-automated rune sharing.** (Experimental) Copy runes between items without creating dozens of rule elements from scratch.
+- **No hidden information leaks.** Players only see value for identified items, matching the PF2e system's own behavior.
+- **Configure once, not per sheet.** All options live in Foundry's module settings.
+
+### For players
+
+- **Transparent wealth.** See each character's share, distribution and how it your own and each others compares to the rest of the party.
+- **No surprises wondering where wealth went.** Items and owners are visually displayed in one place, and clicking a name opens the right sheet.
+- **Find the macguffin directly.** Save time finding items using the party wide items table. No more having too look through each inventory just click the owners name after typing its name.   
+- **Fair-loot conversations.** The Members tab makes imbalance obvious instead of having to look it up manually. Encouraging low wealth players to spend more.
+- **Understand the target.** The overview explains the guideline and the formula behind it on hover.
+- **Personal display preferences.** Individual settings for sorting, gauge size, currency display and other per-user settings without touching the GM's configuration.
+
+## How party wealth is calculated
+
+1. Take every member of the party actor, de-duplicated and excluding the party itself.
+2. Skip companions (familiars, pets, eidolons) unless the GM includes them manually.
+3. For each included member, sum physical item values:
+   - unidentified items only count for GMs,
+   - items with the per-item exclusion flag are skipped,
+   - temporary items are skipped by default,
+   - container contents and attached subitems are part of their item's value.
+4. Add the party stash if enabled.
+5. The result is the party wealth used for shares, rankings and the guideline comparison.
+
+## How the guideline is calculated
+
+The guideline is **cumulative**. It starts at **15 gp per included PC at level 0** and adds every level up to the party's current level.
+
+Per level:
+
+- **Paizo (default):** `cumulative Total Value + max(0, party size − 4) × Currency per Additional PC`
+- **Homebrew (scales more fairly with more players):** `cumulative Total Value ÷ 4 × party size`
+- **Boost:** multiplies the Paizo or homebrew value (×1.1, ×1.2, …)
+- **Custom formula:** any arithmetic expression using `total`, `partySize`, `level`, `currency`, `perAdditionalPc`, `paizo`, `scaled` or `base`, e.g. `total / 4 * partySize * 1.2`
+- **Custom table:** comma-separated gp per level (level 1 first), summed cumulatively like the other modes
+
+Then:
+
+`guideline = 15 gp × party size + Σ (each level's value)`
+
+The Paizo table's Total Value already includes the four base PCs' permanent items, consumables and currency, so only the listed extra currency is added per additional PC. The homebrew option counts every PC as an equal share and scales the whole total. Invalid formulas fall back to the proportional value.
+
+The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`. The gauge maps that ratio onto 0–250%.
+
 ## Feature list
+
+### Party sheet integration
+
+- Adds a **Wealth** tab to the PF2e party sheet (GMs always; players when *Metagame → Party Stats* is enabled).
+- Optional coin icon on the Wealth tab and matching icons on the system's own tabs (Overview, Exploration, Stash, …).
+- Uses the party sheet's native tab styling.
+- Standalone window and macro API: `game.pf2eWealther.open()`, `openItems()`, `compute()`, `refresh()` and `resetConsumedWealth()`.
 
 ### Wealth tracking
 
@@ -13,17 +81,10 @@ Wealther adds a **Wealth** tab to the PF2e party sheet (and a standalone window 
 - Players only see identified items; GMs see everything (unidentified items are marked).
 - Counts temporary items only when explicitly enabled; when enabled they are valued from their source price.
 - Individual items can be left out of the wealth total with a per-item Count checkbox.
-- Tracks **used-up wealth** as a subcategory of the consumables breakdown: the GM's manual entry plus the value of consumables that were actually consumed (temporary/alchemist-generated items are ignored). By default it is counted like normal party/member wealth (configurable).
+- Tracks **used-up wealth** as a subcategory of the consumables breakdown: the GM's manual entry plus the consumables that were actually consumed (temporary/alchemist-generated items are ignored). By default it is counted like normal party/member wealth (configurable).
 - The used-up entry is clickable: it opens a per-owner pie and the itemized consumption log, where the GM can delete single entries or clear tracked consumption. Clicking an owner narrows the pie to that owner's consumed items, and drill-downs stack with a Back button at each level.
 - A GM-only setting (on by default) attributes each member's tracked used-up wealth to their Members row and guideline comparison.
 - Shows currency on hand as a single gp value (or the full pp/gp/sp/cp breakdown if preferred).
-
-### Party sheet integration
-
-- Adds a **Wealth** tab to the PF2e party sheet (GMs always; players when *Metagame → Party Stats* is enabled).
-- Optional coin icon on the Wealth tab and matching icons on the system's own tabs (Overview, Exploration, Stash, …).
-- Uses the party sheet's native tab styling.
-- Standalone window and macro API: `game.pf2eWealther.open()`, `openItems()`, `compute()`, `refresh()` and `resetConsumedWealth()`.
 
 ### Overview tab
 
@@ -91,33 +152,33 @@ Wealther adds a **Wealth** tab to the PF2e party sheet (and a standalone window 
 - Guideline options include Paizo rules, proportional homebrew, boost presets, a custom formula and a custom level-by-level table, plus a live Paizo-vs-homebrew comparison graph in its settings submenu.
 - A settings menu can reset all Wealther settings to their defaults and lists every setting that changed.
 
-## Problems this module solves
+## Companion handling
 
-### For GMs
+Familiars, pets and eidolons are not counted automatically. Detection covers the familiar actor type, minion/eidolon traits, and ancestry/heritage/class items that mark an actor as an eidolon (Companion Compendia). The Count checkbox in the Members tab always allows a manual override.
 
-- **No more spreadsheets.** Party wealth, item values and the treasure guideline are tracked from the actual actor inventories.
-- **Know the budget at a glance.** See whether the party is under, on or far above the guideline, and how much loot is still reasonable for the level.
-- **Reference to the guideline, aka what "above 100%" means.** Gauge markers and hints show that 150–200% is normal for published adventures.
-- **See where the money actually is.** Per-member shares, item rankings and category breakdowns make it obvious who is carrying the party's fortune.
-- **Handle loot quickly.** Sell from the stash without setting permission for players, record used-up wealth, and keep the guideline comparison honest.
-- **Semi-automated rune sharing.** Copy runes between items without creating dozens of rule elements from scratch.
-- **Configure once, not per sheet.** All options live in Foundry's module settings.
+## Selling from the party stash
 
-### For players
+The Stash tab gets a coin button per item. A normal click sells one piece; Alt+click sells all. Treasure sells at 100%, other items at the configured percentage. The GM-only percentage setting is a slider (default 50%). If Marks Mod is installed, active and has its own stash-selling option enabled, Wealther's option is disabled with an explanation.
 
-- **Transparent wealth.** See each character's share, distribution and how it compares to the rest of the party.
-- **No surprises.** Items and owners are visible in one place, and clicking a name opens the right sheet.
-- **Fair-loot conversations.** The Members tab makes imbalance obvious instead of guessed.
-- **Understand the target.** The overview explains the guideline and the formula behind it on hover.
-- **Personal display preferences.** Sorting, gauge size, currency display and other per-user settings can be changed without touching the GM's configuration.
-- **No hidden information leaks.** Players only see identified items, matching the PF2e system's own behavior.
+## Performance
 
-## Installation
+- No polling: data comes from Foundry documents in memory.
+- Updates are event-driven (`updateActor`, `create/update/deleteItem`, `deleteActor`, setting changes) and throttled to at most one refresh every **2 seconds**.
+- Only the active inner tab is built.
+- View-only actions (tab, sort, filter, page, hide coins) reuse the last dataset.
+- Member wealth is computed once and reused.
+- Multiple open views of the same party share one calculation per refresh.
+- The item table is paginated, so the DOM stays small.
 
-1. Copy the module folder into your Foundry `Data/modules/` directory (name it `pf2e-wealther` to match the module id), or install it from a manifest URL once published.
-2. Restart Foundry and enable **PF2e Wealther** in your world.
+## Rune-sharing items
 
-Requires Foundry VTT **v14** (verified on 14.371) and the **PF2e system**.
+When the GM note option is enabled, opening a rune-sharing item shows a compact note with `ItemAlteration` examples. The optional `WealtherRuneCopy` rule element copies runes at runtime:
+
+```json
+{"key":"WealtherRuneCopy","sourceItemId":"SOURCE_ITEM_ID","targetItemId":"TARGET_ITEM_ID"}
+```
+
+Optional: `"properties":["potency","striking"]`.
 
 ## Opening Wealther
 
@@ -151,71 +212,11 @@ game.pf2eWealther.refresh(partyActor);
 await game.pf2eWealther.resetConsumedWealth(partyActor);
 ```
 
-## How party wealth is calculated
-
-1. Take every member of the party actor, de-duplicated and excluding the party itself.
-2. Skip companions (familiars, pets, eidolons) unless the GM includes them manually.
-3. For each included member, sum physical item values:
-   - unidentified items only count for GMs,
-   - items with the per-item exclusion flag are skipped,
-   - temporary items are skipped by default,
-   - container contents and attached subitems are part of their item's value.
-4. Add the party stash if enabled.
-5. The result is the party wealth used for shares, rankings and the guideline comparison.
-
-## How the guideline is calculated
-
-The guideline is **cumulative**. It starts at **15 gp per included PC at level 0** and adds every level up to the party's current level.
-
-Per level:
-
-- **Paizo (default):** `cumulative Total Value + max(0, party size − 4) × Currency per Additional PC`
-- **Homebrew (scales more fairly with more players):** `cumulative Total Value ÷ 4 × party size`
-- **Boost:** multiplies the Paizo or homebrew value (×1.2, ×1.4, …)
-- **Custom formula:** any arithmetic expression using `total`, `partySize`, `level`, `currency`, `perAdditionalPc`, `paizo`, `scaled` or `base`, e.g. `total / 4 * partySize * 1.2`
-- **Custom table:** comma-separated gp per level (level 1 first), summed cumulatively like the other modes
-
-Then:
-
-`guideline = 15 gp × party size + Σ (each level's value)`
-
-The Paizo table's Total Value already includes the four base PCs' permanent items, consumables and currency, so only the listed extra currency is added per additional PC. The homebrew option counts every PC as an equal share and scales the whole total. Invalid formulas fall back to the proportional value.
-
-The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`. The gauge maps that ratio onto 0–250%.
-
-## Companion handling
-
-Familiars, pets and eidolons are not counted automatically. Detection covers the familiar actor type, minion/eidolon traits, and ancestry/heritage/class items that mark an actor as an eidolon (Companion Compendia). The Count checkbox in the Members tab always allows a manual override.
-
-## Selling from the party stash
-
-The Stash tab gets a coin button per item. A normal click sells one piece; Alt+click sells all. Treasure sells at 100%, other items at the configured percentage. The GM-only percentage setting is a slider (default 50%). If Marks Mod is installed, active and has its own stash-selling option enabled, Wealther's option is disabled with an explanation.
-
-## Rune-sharing items
-
-When the GM note option is enabled, opening a rune-sharing item shows a compact note with `ItemAlteration` examples. The optional `WealtherRuneCopy` rule element copies runes at runtime:
-
-```json
-{"key":"WealtherRuneCopy","sourceItemId":"SOURCE_ITEM_ID","targetItemId":"TARGET_ITEM_ID"}
-```
-
-Optional: `"properties":["potency","striking"]`.
-
-## Performance
-
-- No polling: data comes from Foundry documents in memory.
-- Updates are event-driven (`updateActor`, `create/update/deleteItem`, `deleteActor`, setting changes) and throttled to at most one refresh every **2 seconds**.
-- Only the active inner tab is built.
-- View-only actions (tab, sort, filter, page, hide coins) reuse the last dataset.
-- Member wealth is computed once and reused.
-- Multiple open views of the same party share one calculation per refresh.
-- The item table is paginated, so the DOM stays small.
-
 ## Compatibility
 
 - Foundry VTT **v14** (verified 14.371)
 - Pathfinder Second Edition system **v7+** (rune-property names are handled for 7.x and 8.x)
-- Optional integration with **Marks Mod** (`marks-mods`)
+- Optional integration with **Marks Mod** (`marks-mods`) since one feature (stash selling) overlaps
 
 ## Credits
 
