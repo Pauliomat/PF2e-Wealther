@@ -43,7 +43,7 @@ Requires Foundry VTT **v14** (verified on 14.371) and the **PF2e system**.
    - items with the per-item exclusion flag are skipped,
    - temporary items are skipped by default,
    - container contents and attached subitems are part of their item's value.
-4. Add the party stash if enabled.
+4. Add the party stash if enabled(default is enabled).
 5. The result is the party wealth used for shares, rankings and the guideline comparison.
 
 ## How the guideline is calculated
