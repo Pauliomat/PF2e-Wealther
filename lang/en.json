@@ -1,0 +1,566 @@
+{
+  "WEALther": {
+    "App": {
+      "Title": "Wealther — {party}",
+      "NoParty": "No party actor found. Create a party actor (or open this from a party sheet) to track party wealth."
+    },
+    "Tab": "Wealth",
+    "Tabs": {
+      "Overview": "Overview",
+      "Members": "Members",
+      "Items": "Items",
+      "History": "History",
+      "Settings": "Settings"
+    },
+    "Overview": {
+      "PartyWealth": "Party Wealth",
+      "OfGuideline": "of guideline",
+      "Guideline": "Guideline",
+      "Difference": "Difference",
+      "RemainingBudget": "Remaining budget for this level",
+      "OverGuideline": "Over guideline by",
+      "UnderGuideline": "Under guideline by",
+      "OnGuideline": "Right on the guideline",
+      "Status": {
+        "SeverelyUnder": "Well below budget",
+        "Under": "Below budget",
+        "SlightlyUnder": "Slightly below budget",
+        "OnTrack": "Within budget",
+        "SlightlyOver": "Slightly above budget",
+        "Over": "Over budget",
+        "FarAbove": "Significantly over budget"
+      },
+      "Stats": {
+        "Level": "Party Level",
+        "LevelAuto": "auto (from members)",
+        "LevelManual": "manual override",
+        "PartySize": "Party Size",
+        "PartySizeNote": "{count} included",
+        "PartySizeNoteExcluded": "{count} included (+{excluded} excluded)",
+        "AveragePerMember": "Average per PC",
+        "ExpectedPerMember": "Expected per PC",
+        "AverageHint": "Average wealth per included member: party wealth ÷ party size.",
+        "ExpectedHint": "Expected wealth per member: guideline ÷ party size.",
+        "Currency": "Currency on Hand",
+        "CurrencyTotal": "Currency on hand",
+        "CurrencyGpNote": "in gold pieces",
+        "ItemCount": "Items Held",
+        "ItemTypes": "Item Types",
+        "UsedUpWealth": "Used Up Wealth",
+        "UsedUpManual": "Manual entry",
+        "UsedUpTracked": "Tracked consumables",
+        "UsedUpIncluded": "counted toward the guideline",
+        "UsedUpExcluded": "tracked separately"
+      },
+      "WealthByType": "Wealth by Item Type",
+      "Drilldown": {
+        "Back": "Back to party wealth"
+      },
+      "ConsumablesBreakdown": "Consumables Breakdown",
+      "NoConsumables": "No consumables held by the party.",
+      "Note": "Guideline from <em>GM Core p. 59, Table 10-9: Party Treasure by Level</em>, accumulated from level 0 (15 gp per PC) through the party's level. Each level adds the table's Total Value for four PCs plus the listed Currency per Additional PC for every extra PC (Paizo), or the Total Value scaled to the party size (total ÷ 4 × party size, homebrew). The extra permanent item and consumables are not valued separately.",
+      "NoWealth": "The party holds no wealth yet. Add items or currency to party members to see the breakdown.",
+      "Gauge": {
+        "Hint": "Above 100% is normal: published Paizo adventures {typical} hand out about 150–200% of the guideline in loot.",
+        "Typical": "typically",
+        "Loot150": "Typical lower end of Paizo adventure loot (150%)",
+        "Loot200": "Typical upper end of Paizo adventure loot (200%)"
+      },
+      "UsedUpLine": "Used-up wealth",
+      "UsedUpHint": "Wealth already consumed or sold; it is no longer in the party's inventory.",
+      "UsedUpDrilldown": {
+        "Empty": "No used-up wealth has been recorded yet.",
+        "Manual": "Manual entry",
+        "ManualHint": "The manual amount is a module setting and cannot be deleted here.",
+        "Older": "Older tracked value without item entries: {value}",
+        "Date": "Date",
+        "Item": "Item",
+        "Owner": "Owner",
+        "Value": "Value",
+        "Delete": "Delete this consumed item",
+        "Clear": "Clear tracked consumption",
+        "ClearTitle": "Clear tracked consumption?",
+        "ClearConfirm": "Delete every itemized consumed entry and the tracked total for this party? The manual entry is not affected.",
+        "SaveError": "Could not update used-up wealth."
+      },
+      "IncludingUsedUp": "including used-up wealth: {percent}%",
+      "Sort": {
+        "Label": "Sort",
+        "Title": "Change how categories and consumables are sorted",
+        "Ascending": "Ascending (click to switch to descending)",
+        "Descending": "Descending (click to switch to ascending)",
+        "Share": "share of wealth",
+        "Alpha": "alphabetical",
+        "Length": "word length"
+      },
+      "Formula": {
+        "Manual": "Manual target: {value}",
+        "Paizo": "Paizo guideline (cumulative)",
+        "Homebrew": "Homebrew guideline (cumulative)",
+        "Formula": "Custom formula guideline (cumulative)",
+        "Table": "Custom table guideline (cumulative)",
+        "CustomRow": "Level {level}: {value} gp",
+        "Base": "15 gp × Party Size ({size})",
+        "Sum": "Σ Level 1–{level}",
+        "Compact": "{base} + {sum} = {total}",
+        "PaizoRow": "Level {level}: Total Value ({total} gp) + max(0, Party Size ({size}) − 4) × Currency per Additional PC ({extra} gp) = {value} gp",
+        "HomebrewRow": "Level {level}: Total Value ({total} gp) ÷ 4 × Party Size ({size}) = {value} gp",
+        "LevelsResult": "Σ Levels 1–{level} = {value}",
+        "TotalLine": "= {start} + ({levels}) = {total}",
+        "Result": "= {start} + {levels} = {total}"
+      }
+    },
+    "Members": {
+      "Title": "Member Wealth Rankings",
+      "Header": {
+        "Member": "Member",
+        "Level": "Lvl",
+        "Wealth": "Wealth",
+        "Share": "Share",
+        "Distribution": "Distribution",
+        "VsGuideline": "vs Guideline",
+        "VsAverage": "vs Avg",
+        "Include": "Count"
+      },
+      "TypePC": "PC",
+      "TypeNPC": "NPC",
+      "Excluded": "excluded",
+      "AutoExcludedHint": "Automatically excluded as a companion; tick Count to include it manually.",
+      "ManualExcludedHint": "Excluded manually; tick Count to include it again.",
+      "Reason": {
+        "Familiar": "familiar",
+        "Pet": "pet/companion",
+        "Eidolon": "eidolon",
+        "Minion": "minion",
+        "Manual": "excluded"
+      },
+      "Average": "Average",
+      "Expected": "Expected per member",
+      "UsedUpChip": "{value} used",
+      "UsedUpHint": "Tracked consumables already used by this member.",
+      "Tooltip": {
+        "Average": "Party average",
+        "VsAverage": "vs. party average",
+        "Rank": "Rank {rank} of {total}",
+        "UsedUp": "Used up",
+        "Effective": "Effective wealth",
+        "AverageHeader": "Average member wealth: {value}",
+        "GuidelineHeader": "Expected wealth per member: {value}",
+        "GuidelineCell": "Guideline per member: {member} (party: {party})"
+      },
+      "ColorBasis": {
+        "Mean": "colored relative to the party average",
+        "Expected": "colored relative to the expected wealth per member"
+      },
+      "OpenActor": "Open character sheet",
+      "NoMembers": "This party has no members yet. Add characters to the party to rank their wealth."
+    },
+    "Items": {
+      "Title": "Item Rankings",
+      "Filter": {
+        "All": "All items",
+        "Stash": "Party's Stash",
+        "Member": "Member",
+        "Type": "Type",
+        "Owner": "Owner",
+        "Rarity": "Rarity"
+      },
+      "SearchPlaceholder": "Search item name…",
+      "Filters": "Filters",
+      "Options": "Options",
+      "Counted": "Counted",
+      "ClearFilters": "Clear",
+      "Rank": "#",
+      "Item": "Item",
+      "Owner": "Owner",
+      "Type": "Type",
+      "Level": "Lvl",
+      "Rarity": "Rarity",
+      "Qty": "Qty",
+      "Value": "Value",
+      "ShareOfParty": "Wealth%",
+      "ShowingTop": "Showing the top {shown} of {total} items.",
+      "NoItems": "No items found for this filter.",
+      "Unidentified": "unidentified",
+      "Temporary": "temporary",
+      "Excluded": "not counted",
+      "UsedUpOther": "Used-up wealth (other)",
+      "Count": "Count",
+      "CountHint": "Count this item toward party wealth",
+      "SaveError": "Could not update this item.",
+      "ResizeColumn": "Drag to resize column",
+      "HideCoins": "Hide coins",
+      "ShowCoins": "Show",
+      "ShowUsedUp": "Show used-up",
+      "ShowUsedUpHint": "Show used-up wealth and consumed items in the Items view. Off by default.",
+      "Coins": "Coins",
+      "CountedFilterHint": "Click to cycle: all items → counted only → not counted only",
+      "CountedFilter": {
+        "All": "Counted: all",
+        "Counted": "Counted: yes",
+        "Uncounted": "Counted: no",
+        "AllShort": "Any",
+        "CountedShort": "Counted",
+        "UncountedShort": "Uncounted"
+      },
+      "PageOf": "Page {page} / {pages}",
+      "PageRange": "{start}–{end} of {total}",
+      "Page": {
+        "First": "First page",
+        "Previous": "Previous page",
+        "Next": "Next page",
+        "Last": "Last page"
+      }
+    },
+    "Categories": {
+      "weapons": "Weapons",
+      "armor": "Armor",
+      "shields": "Shields",
+      "consumables": "Consumables",
+      "currency": "Currency",
+      "valuables": "Valuables",
+      "equipment": "Equipment",
+      "containers": "Containers",
+      "ammo": "Ammunition",
+      "books": "Books",
+      "other": "Other"
+    },
+    "ItemTypes": {
+      "weapon": "Weapon",
+      "armor": "Armor",
+      "shield": "Shield",
+      "consumable": "Consumable",
+      "treasure": "Treasure",
+      "equipment": "Equipment",
+      "backpack": "Container",
+      "ammo": "Ammunition",
+      "book": "Book",
+      "kit": "Kit",
+      "melee": "Melee",
+      "other": "Other"
+    },
+    "ConsumableTypes": {
+      "catalyst": "Catalyst",
+      "drug": "Drug",
+      "elixir": "Elixir",
+      "fulu": "Fulu",
+      "gadget": "Gadget",
+      "mutagen": "Mutagen",
+      "oil": "Oil",
+      "other": "Other",
+      "poison": "Poison",
+      "potion": "Potion",
+      "scroll": "Scroll",
+      "spell-gem": "Spell Gem",
+      "snare": "Snare",
+      "talisman": "Talisman",
+      "toolkit": "Toolkit",
+      "wand": "Wand",
+      "bomb": "Bomb"
+    },
+    "Settings": {
+      "Title": "Wealther Settings (GM)",
+      "Groups": {
+        "wealth": "Party & Members",
+        "guideline": "Guideline & Treasure",
+        "usedUp": "Used Up Wealth",
+        "history": "Wealth History",
+        "items": "Items & Selling",
+        "display": "Display & Interface",
+        "runes": "Rune Sharing"
+      },
+      "Level": {
+        "Label": "Treasure level",
+        "Auto": "Auto (party level: {level})",
+        "Manual": "Manual"
+      },
+      "Target": {
+        "Label": "Target party wealth",
+        "Auto": "Auto (from treasure table)",
+        "Manual": "Manual (gp)",
+        "Expected": "Expected wealth for a party of {size} at level {level}: <strong>{value}</strong>",
+        "Base": "Base (4 PCs, level {level}): {value}",
+        "PerAdditional": "Per additional PC (estimated): {value}",
+        "Additional": "+ {count} additional PC(s): {value}",
+        "Scaled": "Homebrew: baseline scaled to {size} PC(s): {value}"
+      },
+      "GuidelineMode": {
+        "Label": "Guideline calculation",
+        "Default": "Use module default ({mode})",
+        "Paizo": "Paizo party-size rules",
+        "Scaled": "Homebrew: scale baseline by party size",
+        "Hint": "The homebrew option simply scales the level's baseline total (written for 4 PCs) to the actual party size, without the extra currency per additional PC."
+      },
+      "UsedUp": {
+        "Label": "Used-up wealth (gp)",
+        "Hint": "Wealth the party has already consumed, sold or otherwise burned (drunk potions, used scrolls, …). It is tracked as its own statistic and can optionally count toward the guideline comparison.",
+        "CountToward": "count toward the guideline"
+      },
+      "IncludeStash": "Include party stash in party wealth",
+      "ColorBasis": {
+        "Label": "Color-code members by",
+        "Mean": "Difference to party average",
+        "Expected": "Difference to expected wealth per member"
+      },
+      "ExcludedMembers": {
+        "Label": "Members counted toward party wealth",
+        "Hint": "Unchecked members are excluded from totals, rankings and the party-size guideline."
+      },
+      "Reset": "Reset to defaults",
+      "Roadmap": "Optional features can also be configured in Foundry's module settings (Game Settings → Configure Settings → PF2e Wealther).",
+      "Saved": "Wealther settings updated.",
+      "SaveError": "Could not save the Wealther setting.",
+      "GuidelineHelp": {
+        "Name": "Guideline comparison",
+        "Label": "Open comparison graph",
+        "Hint": "See a Paizo-vs-homebrew chart for a chosen party size. At 4 PCs both formulas are identical.",
+        "Title": "Guideline comparison",
+        "Intro": "Compare the Paizo rules guideline with the proportional homebrew option for a standard 4-PC party and a 6-PC party and your custom ones. (Dont forget to save them to see them.) ",
+        "PartySize": "Party size",
+        "Paizo": "Paizo",
+        "Homebrew": "Homebrew",
+        "PaizoSize": "Paizo ({size} PCs)",
+        "HomebrewSize": "Homebrew ({size} PCs)",
+        "CustomSize": "Custom ({size} PCs)",
+        "LevelRange": "Level range",
+        "CompareSize": "Compare with party size",
+        "NoteEqual": "At exactly 4 PCs both formulas produce the same values.",
+        "NoteDifference": "At {size} PCs the homebrew guideline ends {value} {direction} than Paizo at level {level}.",
+        "CustomNote": "The custom formula/table from your guideline settings is shown as additional lines.",
+        "More": "higher",
+        "Less": "lower"
+      },
+      "ResetMenu": {
+        "Name": "Wealther Settings",
+        "Label": "Reset Wealther settings",
+        "MenuHint": "Open a menu with a button that resets every Wealther setting to its default value.",
+        "Title": "Reset Wealther Settings",
+        "Body": "Reset every Wealther setting you have permission to change back to its default. GM-only (world) settings can only be reset by a GM; personal display settings are reset for the current user.",
+        "Button": "Reset to defaults",
+        "Hint": "This does not delete party-specific member include/exclude choices.",
+        "Done": "Reset {reset} setting(s); {skipped} could not be changed by you.",
+        "ChangedCount": "{count} setting(s) changed",
+        "SkippedCount": "{count} setting(s) could not be changed by you",
+        "NothingChanged": "Nothing to reset - all settings already have their default values."
+      },
+      "Module": {
+        "AttributeUsedUpToMembers": {
+          "Name": "Attribute used-up wealth to members",
+          "Hint": "(GM only) Add each member's tracked consumed wealth to their individual wealth, share and guideline comparison, and show it on their Members row. On by default."
+        },
+        "AutoExcludeCompanions": {
+          "Name": "Auto-exclude companions",
+          "Hint": "(GM only) Familiars, pets and Companion Compendia eidolons are not counted toward party wealth by default. They can still be included manually with the Count checkbox in the Members tab."
+        },
+        "CountTemporaryItems": {
+          "Name": "Count temporary items",
+          "Hint": "(GM only) Temporary items (crafted, infused or spell-created) are left out of party wealth by default. Enable this to count them, valued from their source price since the PF2e system zeroes their prepared price."
+        },
+        "PerItemExclusion": {
+          "Name": "Per-item wealth exclusion",
+          "Hint": "(GM only) Show a Count checkbox for each item in the Items tab, so individual items can be left out of the party wealth total."
+        },
+        "HideGuidelineFromPlayers": {
+          "Name": "Hide guideline from players",
+          "Hint": "(GM only) Hide the guideline, the difference to it, the budget bar and the status chip from players. The party wealth and its member breakdown remain visible. Off by default."
+        },
+        "GuidelineMode": {
+          "Name": "Guideline calculation",
+          "Hint": "(GM only) How the expected party wealth is calculated. The homebrew option is usually a bit more lenient and is recommended unless you need the exact Paizo per-PC currency. It only changes the party wealth baseline so it scales more fairly with the number of player members.",
+          "Paizo": "Paizo: Total Value + currency per additional PC",
+          "Scaled": "Homebrew: scale the 4-PC Total Value by party size",
+          "Formula": "Custom formula",
+          "Table": "Custom level-by-level table"
+        },
+        "GuidelineBoost": {
+          "Name": "Guideline boost",
+          "Hint": "(GM only) Multiplies the Paizo or proportional guideline (for example ×1.2 or ×1.4). Ignored for custom formula/table modes."
+        },
+        "GuidelineFormula": {
+          "Name": "Custom guideline formula",
+          "Hint": "(GM only) Per-level formula. Variables: total, partySize, level, currency, perAdditionalPc, paizo, scaled, base. Example: total / 4 * partySize * 1.2. Supports + - * / % ( ), min, max, round, floor, ceil, abs, sqrt and clamp."
+        },
+        "GuidelineTable": {
+          "Name": "Custom guideline table",
+          "Hint": "(GM only) Comma-separated gp per level, level 1 first. Example normal 4-PC table: 175, 300, 500, 850, 1350, 2000, 2900, 4000, 5700, 8000, 11500, 16500, 25000, 36500, 54500, 82500, 128000, 208000, 355000, 490000"
+        },
+        "TreasureLevel": {
+          "Name": "Treasure level override",
+          "Hint": "(GM only) Use a fixed level for the guideline instead of the party's level. 0 = use the party level."
+        },
+        "TargetWealthOverride": {
+          "Name": "Target party wealth override (gp)",
+          "Hint": "(GM only) Compare against this fixed gold value instead of the treasure-table guideline. 0 = use the guideline."
+        },
+        "GaugeMaxPercent": {
+          "Name": "Budget gauge maximum (%)",
+          "Hint": "Maximum of the wealth gauge. The default 250% leaves room for typical adventure loot (150–200%)."
+        },
+        "GaugeLootMarkers": {
+          "Name": "Show Paizo loot markers",
+          "Hint": "Add markers at 150% and 200% of the guideline, the typical range of loot in published Paizo adventures."
+        },
+        "ScrollIndicators": {
+          "Name": "Scroll indicators",
+          "Hint": "Show small chevrons at the top/bottom of a Wealther tab when more content is available by scrolling."
+        },
+        "SortableItemHeaders": {
+          "Name": "Sortable item table headers",
+          "Hint": "Click a column header in the Items tab to sort by it (default: share of party wealth)."
+        },
+        "ColorBlindMode": {
+          "Name": "Color-blind support",
+          "Hint": "Use color palettes that are easier to distinguish with different types of color vision deficiency. This is a per-user display setting.",
+          "Off": "Default colors",
+          "RedGreen": "Red-green color blindness (deuteranopia/protanopia)",
+          "BlueYellow": "Blue-yellow color blindness (tritanopia)",
+          "Monochrome": "Monochrome / high contrast"
+        },
+        "HideRarityColumn": {
+          "Name": "Hide rarity column",
+          "Hint": "Hide the Rarity column in the Items table and show the rarity color on the item name instead. On by default."
+        },
+        "CurrencyInGp": {
+          "Name": "Show currency in gp",
+          "Hint": "Display the party's currency on hand as a single gold-piece value instead of pp/gp/sp/cp."
+        },
+        "UsedUpWealth": {
+          "Name": "Used-up wealth (gp)",
+          "Hint": "(GM only) Wealth the party already consumed, sold or otherwise burned (drunk potions, used scrolls, …). Shown as its own statistic in the Overview."
+        },
+        "UsedUpCountsTowardGuideline": {
+          "Name": "Count used up wealth",
+          "Hint": "(GM only) Count used-up wealth like a normal item toward party and member wealth (and therefore the guideline comparison)."
+        },
+        "TrackConsumableUse": {
+          "Name": "Track consumed items",
+          "Hint": "(GM only) Automatically add the value of consumed consumables to Used Up Wealth. Temporary/infused items (such as alchemist daily preparations) are ignored."
+        },
+        "NotifyConsumableUse": {
+          "Name": "Chat message for consumed items",
+          "Hint": "(GM only) Whisper a chat message to the GM whenever a consumable is added to Used Up Wealth."
+        },
+        "ConsumedLogMaxEntries": {
+          "Name": "Consumed item log limit",
+          "Hint": "(GM only) Maximum number of itemized consumptions kept per actor for the used-up wealth details. The default is 50; older entries are discarded first."
+        },
+        "HistoryMaxEntries": {
+          "Name": "Wealth history limit",
+          "Hint": "(GM only) Maximum number of wealth snapshots stored per party. Older snapshots are discarded first."
+        },
+        "HistoryAutoSnapshot": {
+          "Name": "Automatic wealth snapshots",
+          "Hint": "(GM only) While the world is running, the active GM records a wealth snapshot for each party at the configured interval. On by default."
+        },
+        "HistoryAutoInterval": {
+          "Name": "Automatic snapshot interval",
+          "Hint": "(GM only) How often an automatic wealth snapshot is recorded. The check runs once a minute and only writes when the interval has elapsed."
+        },
+        "RuneSharingNotes": {
+          "Name": "Rune-sharing GM notes",
+          "Hint": "Experimental: add a GM note with ItemAlteration examples to rune-sharing items such as Doubling Rings and bandoliers."
+        },
+        "RuneCopyRuleElement": {
+          "Name": "Enable WealtherRuneCopy rule element",
+          "Hint": "(GM only) Experimental: register a rule element that copies the runes of one item onto another at runtime."
+        },
+        "PartySheetTabIcons": {
+          "Name": "Icons on party-sheet tabs",
+          "Hint": "Add a coin before the Wealth tab and matching symbols before the party sheet's own tabs (Overview, Exploration, Stash, …) based on their names. Off by default."
+        },
+        "PieChartHover": {
+          "Name": "Pie chart hover highlighting",
+          "Hint": "Hovering a donut slice highlights its legend entry (and vice versa) and shows the category name."
+        },
+        "IncludeStashByDefault": {
+          "Name": "Include party stash",
+          "Hint": "(GM only) Count the party actor's stash toward party wealth."
+        },
+        "ColorBasisDefault": {
+          "Name": "Member color basis",
+          "Hint": "Whether member wealth is colored relative to the party average or the expected wealth per member."
+        },
+        "MaxRankedItems": {
+          "Name": "Items per page",
+          "Hint": "How many rows the Items tab shows per page."
+        },
+        "SellFromPartyStash": {
+          "Name": "Sell from party stash",
+          "Hint": "(GM only) Add a coin button to every item in the party sheet's Stash tab. Click sells one piece, Alt+click sells the whole stack. Treasure always sells for 100%.",
+          "DisabledByMarks": "Disabled because Marks Mod's \"Sell from party stash\" setting is enabled."
+        },
+        "SellValuePercent": {
+          "Name": "Item sale value (%)",
+          "Hint": "(GM only) Percentage of an item's value received when selling non-treasure items when selling from the party sheet. Treasure always sells for 100%."
+        }
+      }
+    },
+    "RuneNote": {
+      "Title": "Rune sharing (GM)",
+      "Intro": "Automate this item with rule elements. Replace the ids with your own items' ids:",
+      "Hint": "<code>WealtherRuneCopy</code> copies potency/striking to weapons and potency/resilient to armor; optional <code>\"properties\":[\"potency\",\"striking\"]</code> limits it. <code>{item|id}</code> resolves to the item carrying the rule."
+    },
+    "ConsumableUsed": {
+      "Chat": "{actor} consumed {item} worth {value}. Used Up Wealth is now {total}."
+    },
+    "ConsumedLog": {
+      "Full": "The consumable log for {actor} is full (limit: {limit}); {discarded} old entry/entries were discarded. The default limit is 50 and can be changed in the Wealther module settings."
+    },
+    "Common": {
+      "On": "on",
+      "Off": "off"
+    },
+    "History": {
+      "Title": "Wealth History",
+      "Record": "Record snapshot",
+      "AddBaseline": "Add baseline snapshot",
+      "UpdateBaseline": "Update baseline snapshot",
+      "Clear": "Clear",
+      "Empty": "No snapshots yet. Record one to start tracking the party's wealth over time.",
+      "Snapshots": "Snapshots",
+      "SnapshotsOf": "Snapshots {count} out of {limit}",
+      "SnapshotsHint": "The history limit can be changed in the Wealther module settings.",
+      "SinceFirst": "Since first",
+      "Latest": "Latest",
+      "Series": {
+        "Total": "Party Wealth",
+        "Guideline": "Guideline",
+        "UsedUp": "Used Up Wealth"
+      },
+      "BandTitle": "Level {level} · Guideline {value}",
+      "GuidelineBands": "Grey lines show the guideline for each party level at the current party size.",
+      "LimitReached": "Wealth history has reached its limit of {limit} snapshots. Older snapshots will be discarded. The limit can be changed in the Wealther module settings.",
+      "LimitDiscarded": "Wealth history limit reached: discarded {similar} similar snapshot(s) and {oldest} older snapshot(s). The limit is {limit} and can be changed in the Wealther module settings.",
+      "Legend": {
+        "Main": "Party",
+        "Members": "Members",
+        "Categories": "Categories",
+        "ToggleGroup": "Click to show or hide this whole group"
+      },
+      "Table": {
+        "Date": "Date",
+        "Level": "Lvl",
+        "Size": "Size",
+        "Wealth": "Wealth",
+        "Guideline": "Guideline",
+        "Ratio": "Ratio",
+        "UsedUp": "Used Up"
+      },
+      "Delete": "Delete snapshot",
+      "ClearTitle": "Clear wealth history?",
+      "ClearConfirm": "Delete every recorded wealth snapshot for this party? This cannot be undone.",
+      "SaveError": "Could not save the wealth history."
+    },
+    "Sell": {
+      "TooltipTreasure": "Sell 1× {name} for {value} (treasure sells at full value). Alt+click to sell all {count}.",
+      "TooltipPercent": "Sell 1× {name} for {value} ({percent}% of its {original} value). Alt+click to sell all {count}.",
+      "Error": "Could not sell that item."
+    },
+    "Currency": {
+      "PP": "pp",
+      "GP": "gp",
+      "SP": "sp",
+      "CP": "cp"
+    }
+  }
+}

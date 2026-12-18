@@ -1,0 +1,15 @@
+# Cloned reference material (PF2e wiki + system source), not part of the module
+.references/
+
+# Dependencies and local tooling
+node_modules/
+.vscode/
+.idea/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Release archives
+*.zip

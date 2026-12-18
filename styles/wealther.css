@@ -1,0 +1,2254 @@
+/* ============================================================================
+   PF2e Wealther
+   Theme-agnostic styling: uses rgba overlays on currentColor so it works on
+   both light and dark Foundry themes.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   Party sheet integration
+   --------------------------------------------------------------------------- */
+
+/* The injected tab link matches the pf2e party sheet's sub-nav links */
+/* Match the PF2e party sheet's native sub-nav tabs (no appv1 tab box). */
+nav.sub-nav a.wealther-nav-link,
+nav.sub-nav a.wealther-nav-link.active,
+nav.sub-nav a.wealther-nav-link:focus,
+nav.sub-nav a.wealther-nav-link:focus-visible {
+    background: transparent;
+    border-radius: 0;
+    border-top: none;
+    border-bottom: none;
+    box-shadow: none;
+    outline: none;
+    color: var(--color-pf-alternate);
+    cursor: pointer;
+    font: 400 var(--font-size-16) var(--serif);
+    text-align: center;
+    text-decoration: none;
+}
+
+nav.sub-nav a.wealther-nav-link:hover,
+nav.sub-nav a.wealther-nav-link.active {
+    color: var(--color-pf-primary);
+}
+
+/* Remove any top/bottom rules or pseudo-element lines the active tab gets */
+nav.sub-nav a.wealther-nav-link,
+nav.sub-nav a.wealther-nav-link.active,
+nav.sub-nav a.wealther-nav-link:focus,
+nav.sub-nav a.wealther-nav-link:focus-visible {
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+nav.sub-nav a.wealther-nav-link::before,
+nav.sub-nav a.wealther-nav-link::after,
+nav.sub-nav a.wealther-nav-link.active::before,
+nav.sub-nav a.wealther-nav-link.active::after {
+    content: none !important;
+    display: none !important;
+    border: none !important;
+}
+
+nav.sub-nav a.wealther-nav-link.active {
+    font-weight: 500;
+}
+
+nav.sub-nav a.wealther-nav-link:hover {
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+nav.sub-nav a.wealther-nav-link i,
+nav.sub-nav a[data-tab] i {
+    font-size: 0.8em;
+    margin-right: 0.2rem;
+}
+
+/* Sell button injected into party-sheet stash rows */
+.wealther-sell-item {
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+.wealther-sell-item:hover {
+    opacity: 1;
+    color: var(--color-pf-primary, inherit);
+}
+
+.wealther-sell-item.is-busy {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+/* Settings disabled by Marks Mod */
+.wealther-setting-disabled {
+    opacity: 0.55;
+}
+
+.wealther-marks-hint {
+    margin-top: 0.25rem;
+    font-style: italic;
+}
+
+/* The dashboard panel inside the party sheet: .tab.active is display:flex
+   (pf2e CSS), so behave as a column that fills and scrolls. */
+.wealther-tab-panel {
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0.5rem;
+}
+
+.wealther-tab-panel > .wealther-dashboard {
+    flex: 1;
+    min-height: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Dashboard shell
+   --------------------------------------------------------------------------- */
+
+.wealther-dashboard {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+/* Inner tab navigation */
+.wealther-nav {
+    display: flex;
+    gap: 0.25rem;
+    flex-shrink: 0;
+    padding: 0.25rem 0.25rem 0.5rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.wealther-nav-link {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 0.3rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+.wealther-nav-link:hover {
+    opacity: 1;
+    background: rgba(128, 128, 128, 0.12);
+}
+
+.wealther-nav-link.active {
+    opacity: 1;
+    font-weight: 600;
+    border-color: rgba(128, 128, 128, 0.4);
+    background: rgba(128, 128, 128, 0.15);
+}
+
+.wealther-panels-wrap {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.wealther-panels {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: 0.75rem 0.25rem 0.5rem;
+}
+
+/* Small chevrons shown when a tab has more content above/below the fold */
+.wealther-scroll-hint {
+    position: absolute;
+    left: 50%;
+    z-index: 5;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 0.7rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.wealther-scroll-hint.is-top {
+    top: 0.15rem;
+}
+
+.wealther-scroll-hint.is-bottom {
+    bottom: 0.15rem;
+}
+
+.wealther-scroll-hint.visible {
+    opacity: 0.85;
+}
+
+.wealther-panel {
+    display: none;
+}
+
+.wealther-panel.active {
+    display: block;
+}
+
+/* ---------------------------------------------------------------------------
+   Shared bits
+   --------------------------------------------------------------------------- */
+
+.wealther-muted {
+    opacity: 0.7;
+}
+
+.wealther-right {
+    text-align: right;
+}
+
+.wealther-note {
+    margin: 0.75rem 0 0;
+    font-size: 0.8em;
+    opacity: 0.75;
+}
+
+.wealther-empty-note {
+    margin: 0.75rem 0;
+    padding: 0.75rem;
+    border: 1px dashed rgba(128, 128, 128, 0.4);
+    border-radius: 6px;
+    text-align: center;
+    opacity: 0.8;
+}
+
+.wealther-section-title {
+    margin: 1rem 0 0.5rem;
+    font-size: 1em;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+    padding-bottom: 0.25rem;
+}
+
+.wealther-chip {
+    display: inline-block;
+    padding: 0.05rem 0.45rem;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    background: rgba(128, 128, 128, 0.12);
+    font-size: 0.8em;
+    white-space: nowrap;
+}
+
+.wealther-chip-muted {
+    opacity: 0.65;
+    font-style: italic;
+}
+
+.wealther-legend-dot {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------------------
+   Overview: status row, gauge, headline, stats
+   --------------------------------------------------------------------------- */
+
+/* Soft panels grouping the main overview sections */
+.wealther-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* One spacing system: no extra margins between the boxes */
+.wealther-overview > * {
+    margin-block: 0;
+}
+
+.wealther-overview > .wealther-status-row,
+.wealther-overview > .wealther-headline,
+.wealther-overview > .wealther-stats-grid,
+.wealther-chart-section,
+.wealther-consumables {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.055);
+}
+
+.wealther-chart-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.wealther-chart-section,
+.wealther-consumables {
+    margin: 0;
+}
+
+.wealther-status-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.wealther-status-chip {
+    flex-shrink: 0;
+    align-self: center;
+    padding: 0.25rem 0.7rem;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.8em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+}
+
+/* Budget gauge */
+.wealther-gauge {
+    flex: 1;
+    min-width: 220px;
+}
+
+.wealther-gauge-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.wealther-gauge-top .wealther-gauge-track {
+    flex: 1;
+}
+
+.wealther-gauge-track {
+    position: relative;
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(128, 128, 128, 0.2);
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    overflow: hidden;
+}
+
+.wealther-gauge-fill {
+    height: 100%;
+    border-radius: 6px 0 0 6px;
+    transition: width 0.25s ease;
+}
+
+.wealther-gauge-marker {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 2px;
+    background: currentColor;
+    opacity: 0.85;
+}
+
+.wealther-gauge-marker.is-loot {
+    background: transparent;
+    border-left: 2px dashed currentColor;
+    opacity: 0.45;
+}
+
+.wealther-gauge-labels {
+    position: relative;
+    height: 1.1rem;
+    font-size: 0.7em;
+    opacity: 0.65;
+    margin-top: 0.15rem;
+}
+
+.wealther-gauge-edge {
+    position: absolute;
+    top: 0;
+}
+
+.wealther-gauge-edge:first-child {
+    left: 0;
+}
+
+.wealther-gauge-edge:last-child {
+    right: 0;
+}
+
+.wealther-gauge-marker-label {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wealther-gauge-marker-label.is-loot {
+    font-weight: 400;
+    opacity: 0.85;
+}
+
+.wealther-gauge-hint {
+    margin-top: 0.2rem;
+    font-size: 0.8em;
+    opacity: 0.65;
+}
+
+/* Headline figures */
+.wealther-headline {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+.wealther-headline-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.wealther-headline-item.is-clickable {
+    cursor: pointer;
+}
+
+.wealther-headline-item.is-clickable:hover .wealther-headline-label {
+    text-decoration: underline;
+}
+
+.wealther-headline-label {
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+}
+
+.wealther-headline-value {
+    font-size: 1.25em;
+    font-weight: 700;
+}
+
+.wealther-headline-value small {
+    font-size: 0.7em;
+    font-weight: 400;
+    opacity: 0.75;
+    margin-left: 0.25rem;
+}
+
+/* Delayed, expanding guideline-formula tooltip */
+.wealther-formula-tooltip {
+    position: fixed;
+    z-index: 10000;
+    max-width: 430px;
+    padding: 0.5rem 0.65rem;
+    border-radius: 6px;
+    background: rgba(18, 18, 18, 0.97);
+    color: #eee;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    pointer-events: none;
+}
+
+.wealther-formula-row + .wealther-formula-row {
+    margin-top: 0.15rem;
+}
+
+.wealther-formula-row:first-child {
+    font-weight: 600;
+}
+
+.wealther-budget-line {
+    margin: 0.25rem 0 0;
+    font-size: 1em;
+}
+
+/* Statistics: compact inline facts instead of boxed cards */
+.wealther-stats-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 1.5rem;
+    margin: 0;
+}
+
+.wealther-stat {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+.wealther-facts-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 1.1rem;
+}
+
+/* Level / size: smaller and muted, set apart from the wealth facts */
+.wealther-facts-meta {
+    opacity: 0.7;
+    padding-right: 1rem;
+    border-right: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.wealther-facts-wealth {
+    flex: 1;
+}
+
+/* Average and expected stacked in a shared label/value grid */
+.wealther-stat-pair {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    align-items: baseline;
+    column-gap: 0.35rem;
+    row-gap: 0;
+    line-height: 1.15;
+}
+
+.wealther-stat-label {
+    font-size: 0.7em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+    white-space: nowrap;
+}
+
+.wealther-stat-value {
+    font-size: 1em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wealther-stat-sub {
+    font-size: 0.7em;
+    opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------------------
+   Overview: donut chart + legend
+   --------------------------------------------------------------------------- */
+
+.wealther-chart-section {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+.wealther-donut {
+    position: relative;
+    width: var(--wealther-donut-size, 220px);
+    height: var(--wealther-donut-size, 220px);
+    flex-shrink: 0;
+}
+
+.wealther-donut svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.wealther-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    padding: 22%;
+}
+
+.wealther-donut-title {
+    font-weight: 700;
+    font-size: 1em;
+    line-height: 1.2;
+}
+
+.wealther-donut-subtitle {
+    font-size: 0.7em;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.65;
+}
+
+.wealther-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    min-width: 300px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0.2rem 1rem;
+}
+
+.wealther-legend li,
+.wealther-consumable-row {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.3rem;
+    border-radius: 4px;
+    transition: background 0.12s ease;
+}
+
+.wealther-legend li.is-highlighted {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.wealther-legend li.is-clickable {
+    cursor: pointer;
+}
+
+.wealther-legend li.is-clickable:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.wealther-donut-slice {
+    transition: filter 0.12s ease;
+    cursor: pointer;
+}
+
+.wealther-consumable-row.is-clickable {
+    cursor: pointer;
+}
+
+.wealther-consumable-row.is-used-up {
+    opacity: 0.85;
+}
+
+.wealther-consumable-row.is-used-up .wealther-legend-label {
+    font-style: italic;
+}
+
+.wealther-consumable-row.is-clickable:hover {
+    background: rgba(128, 128, 128, 0.14);
+}
+
+.wealther-back-button {
+    appearance: none;
+    font: inherit;
+    font-size: 0.8em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    background: rgba(128, 128, 128, 0.12);
+    color: inherit;
+    cursor: pointer;
+}
+
+
+
+.wealther-back-button:hover {
+    background: rgba(128, 128, 128, 0.24);
+}
+
+.wealther-donut-slice.is-highlighted {
+    filter: brightness(1.18) saturate(1.1);
+}
+
+.wealther-legend-label,
+.wealther-consumable-row .wealther-legend-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Consumable names wrap instead of being cut off (e.g. "Other" as "Ot…") */
+.wealther-consumable-row {
+    align-items: flex-start;
+}
+
+.wealther-consumable-row .wealther-legend-label {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.wealther-consumable-rows {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.wealther-legend-value {
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+}
+
+.wealther-legend-share {
+    width: 3rem;
+    text-align: right;
+    opacity: 0.7;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+}
+
+.wealther-legend-count {
+    width: auto;
+    min-width: 2rem;
+    text-align: right;
+    opacity: 0.6;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+}
+
+.wealther-legend-owner {
+    flex: 1 1 5rem;
+    min-width: 0;
+    text-align: right;
+    opacity: 0.8;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.wealther-item-link {
+    appearance: none;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wealther-item-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+   Stacked bars
+   --------------------------------------------------------------------------- */
+
+.wealther-stacked-bar {
+    display: flex;
+    width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(128, 128, 128, 0.15);
+    border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.wealther-stacked-segment {
+    height: 100%;
+    min-width: 2px;
+}
+
+.wealther-stacked-empty {
+    width: 100%;
+    height: 100%;
+    background: rgba(128, 128, 128, 0.15);
+}
+
+/* ---------------------------------------------------------------------------
+   Consumables breakdown
+   --------------------------------------------------------------------------- */
+
+.wealther-consumables {
+    margin: 0;
+}
+
+.wealther-consumable-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.1rem 1rem;
+    margin-top: 0.4rem;
+}
+
+.wealther-consumables .wealther-stacked-bar {
+    margin-top: 0.3rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Members panel
+   --------------------------------------------------------------------------- */
+
+.wealther-members {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.9em;
+}
+
+.wealther-member-include input[type="checkbox"] {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.wealther-member-row {
+    display: grid;
+    grid-template-columns:
+        1.8rem 1.8rem minmax(4.5rem, 1.25fr) 1.3rem 5rem 3.2rem
+        minmax(4rem, 1fr) 4rem 4.5rem 1.8rem;
+    gap: 0.35rem;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    border-left: 3px solid transparent;
+}
+
+.wealther-member-header {
+    font-size: 0.7em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+    border-left-color: transparent !important;
+    background: transparent !important;
+    padding-bottom: 0.15rem;
+}
+
+/* One alignment for every member-table title */
+.wealther-member-header > span {
+    text-align: center;
+}
+
+.wealther-member-header > .wealther-member-identity,
+.wealther-member-header > .wealther-member-include {
+    justify-content: center;
+}
+
+.wealther-member-row:not(.wealther-member-header):hover {
+    filter: brightness(1.04);
+}
+
+.wealther-member-rank {
+    text-align: center;
+    font-weight: 600;
+    opacity: 0.75;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.wealther-member-img {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    object-fit: cover;
+    background: rgba(128, 128, 128, 0.1);
+}
+
+.wealther-member-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.wealther-member-name {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.wealther-member-name:hover {
+    text-decoration: underline;
+}
+
+.wealther-member-level,
+.wealther-member-wealth,
+.wealther-member-share,
+.wealther-member-avg,
+.wealther-member-dev {
+    /* Force lining, tabular figures so every digit has the same height. */
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+    white-space: nowrap;
+}
+
+.wealther-member-wealth {
+    font-weight: 600;
+    text-align: right;
+}
+
+.wealther-member-share {
+    text-align: right;
+    opacity: 0.8;
+}
+
+.wealther-member-avg,
+.wealther-member-dev {
+    text-align: right;
+    font-weight: 600;
+}
+
+.wealther-member-dist {
+    min-width: 0;
+}
+
+.wealther-member-include {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8em;
+    opacity: 0.85;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* Excluded members */
+.wealther-member-row.is-excluded {
+    opacity: 0.55;
+    background: rgba(128, 128, 128, 0.08);
+}
+
+.wealther-member-row.is-excluded .wealther-member-name {
+    text-decoration: line-through;
+}
+
+.wealther-members-footer {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.3);
+    font-size: 0.9em;
+}
+
+/* ---------------------------------------------------------------------------
+   Items panel
+   --------------------------------------------------------------------------- */
+
+.wealther-items-filter {
+    --wealther-filter-control-height: 1.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.6rem;
+}
+
+.wealther-items-filter input[type="search"] {
+    height: var(--wealther-filter-control-height);
+    box-sizing: border-box;
+}
+
+/* Draggable column widths */
+.wealther-items-table th {
+    position: relative;
+}
+
+.wealther-col-resize {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6px;
+    height: 100%;
+    color: inherit;
+    opacity: 0.35;
+    cursor: col-resize;
+    z-index: 2;
+}
+
+.wealther-col-resize::after {
+    content: "";
+    width: 1px;
+    height: 60%;
+    background: currentColor;
+    opacity: 0.8;
+}
+
+.wealther-col-resize:hover {
+    opacity: 1;
+    background: rgba(128, 128, 128, 0.35);
+}
+
+body.wealther-col-resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+/* Clickable item / owner cells */
+.wealther-item-td.is-clickable {
+    cursor: pointer;
+}
+
+.wealther-item-td.is-clickable:hover .wealther-item-name {
+    text-decoration: underline;
+}
+
+/* Legend / consumables sort mode button */
+.wealther-sort-button {
+    appearance: none;
+    font: inherit;
+    font-size: 0.8em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    background: rgba(128, 128, 128, 0.1);
+    color: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.wealther-sort-button:hover {
+    background: rgba(128, 128, 128, 0.22);
+}
+
+.wealther-sort-controls {
+    --wealther-sort-control-height: 1.7rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.wealther-sort-controls .wealther-sort-button,
+.wealther-sort-controls select,
+.wealther-sort-controls .wealther-back-button {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--wealther-sort-control-height);
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Keep the long label on one line inside its fixed-height button */
+.wealther-sort-controls .wealther-back-button {
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: none;
+    padding: 0 0.6rem;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.wealther-chart-area > .wealther-sort-controls,
+.wealther-drilldown > .wealther-sort-controls {
+    margin: 0.35rem 0 0.75rem;
+}
+
+.wealther-sort-controls select {
+    font: inherit;
+    font-size: 0.8em;
+    padding: 0.15rem 0.3rem;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    background: rgba(128, 128, 128, 0.1);
+    color: inherit;
+}
+
+.wealther-sort-direction i {
+    transition: transform 0.15s ease;
+}
+
+.wealther-sort-direction i.is-asc {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+.wealther-pagination {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: nowrap;
+    margin-top: 0.6rem;
+    font-size: 0.9em;
+}
+
+.wealther-page-range {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wealther-page-button {
+    appearance: none;
+    font: inherit;
+    line-height: 1;
+    padding: 0.25rem 0.45rem;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    background: rgba(128, 128, 128, 0.1);
+    color: inherit;
+    cursor: pointer;
+}
+
+.wealther-page-button:hover:not(:disabled) {
+    background: rgba(128, 128, 128, 0.22);
+}
+
+.wealther-page-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.wealther-page-indicator {
+    min-width: 6.5rem;
+    text-align: center;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.wealther-page-range {
+    margin-left: auto;
+}
+
+.wealther-items-filter select,
+.wealther-items-filter input[type="search"],
+.wealther-setting select,
+.wealther-setting input[type="number"] {
+    font: inherit;
+    color: inherit;
+    background: rgba(128, 128, 128, 0.1);
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 4px;
+    padding: 0.25rem 0.4rem;
+    max-width: 100%;
+}
+
+.wealther-items-filter input[type="search"] {
+    flex: 1 1 8rem;
+    min-width: 4rem;
+}
+
+/* Compact collapsible filter menus (closed state is a single small row) */
+/* Items toolbar: search + one filter panel + clear */
+.wealther-search {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: 1 1 10rem;
+    min-width: 6rem;
+    box-sizing: border-box;
+    height: var(--wealther-filter-control-height, 1.9rem);
+    padding: 0 0.45rem;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 4px;
+    background: rgba(128, 128, 128, 0.1);
+}
+
+.wealther-search > i {
+    opacity: 0.6;
+    font-size: 0.8em;
+}
+
+.wealther-search input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.wealther-search input[type="search"]:focus {
+    outline: none;
+}
+
+/* We provide our own clear button; hide the browser's native search X. */
+.wealther-search input[type="search"]::-webkit-search-cancel-button,
+.wealther-search input[type="search"]::-webkit-search-decoration {
+    appearance: none;
+    display: none;
+}
+
+/* Counted tri-state quick control */
+.wealther-counted-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    box-sizing: border-box;
+    height: calc(var(--wealther-filter-control-height, 1.9rem) - 2px);
+    padding: 0 0.15rem;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 4px;
+    background: rgba(128, 128, 128, 0.06);
+}
+
+.wealther-counted-toggle .wealther-option-chip {
+    height: 100%;
+    border: none;
+    background: transparent;
+}
+
+.wealther-counted-toggle .wealther-option-chip.is-active {
+    border-radius: 3px;
+    background: rgba(128, 128, 128, 0.3);
+}
+
+/* Quick coin toggle next to the search bar */
+.wealther-quick-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    height: calc(var(--wealther-filter-control-height, 1.9rem) - 2px);
+    padding: 0 0.4rem;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 4px;
+    background: rgba(128, 128, 128, 0.06);
+    font-size: 0.7em;
+    line-height: 1.5;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.wealther-quick-toggle:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.wealther-quick-toggle.is-active {
+    font-weight: 600;
+    border-color: rgba(128, 128, 128, 0.8);
+    background: rgba(128, 128, 128, 0.3);
+}
+
+.wealther-quick-toggle input {
+    flex: 0 0 auto;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: 0;
+}
+
+/* One popover for every filter instead of three separate menus */
+.wealther-filter-panel {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.wealther-filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    box-sizing: border-box;
+    height: var(--wealther-filter-control-height, 1.9rem);
+    padding: 0 0.5rem;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 4px;
+    background: rgba(128, 128, 128, 0.06);
+    font-size: 0.7em;
+    line-height: 1.5;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.wealther-filter-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.wealther-filter-toggle:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.wealther-filter-badge {
+    min-width: 1.1em;
+    padding: 0 0.25em;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.35);
+    font-size: 0.9em;
+    text-align: center;
+}
+
+.wealther-filter-panel-body {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 30;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: min(28rem, 85vw);
+    max-height: 22rem;
+    overflow-y: auto;
+    margin-top: 0.15rem;
+    padding: 0.5rem;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 5px;
+    background: var(--bg, var(--color-background, #f8f4f1));
+    color: inherit;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Type / Owner / Rarity share one row; options span the full width. */
+.wealther-filter-section {
+    flex: 1 1 6.5rem;
+    min-width: 0;
+}
+
+.wealther-filter-options {
+    flex: 1 1 100%;
+}
+
+.wealther-filter-heading {
+    margin: 0 0 0.2rem;
+    font-size: 0.7em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.65;
+}
+
+.wealther-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+}
+
+.wealther-filter-chip {
+    appearance: none;
+    font: inherit;
+    font-size: 0.7em;
+    line-height: 1.45;
+    padding: 0 0.3rem;
+    border-radius: 3px;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    background: rgba(128, 128, 128, 0.08);
+    color: inherit;
+    cursor: pointer;
+}
+
+.wealther-filter-chip:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.wealther-filter-chip.is-active {
+    font-weight: 600;
+    border-color: rgba(128, 128, 128, 0.8);
+    background: rgba(128, 128, 128, 0.3);
+}
+
+.wealther-table-filter {
+    cursor: pointer;
+}
+
+.wealther-table-filter:hover {
+    border-color: rgba(128, 128, 128, 0.8);
+    background: rgba(128, 128, 128, 0.28);
+}
+
+.wealther-filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.8rem;
+    padding-top: 0.4rem;
+    border-top: 1px dashed rgba(128, 128, 128, 0.35);
+}
+
+.wealther-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8em;
+    cursor: pointer;
+}
+
+.wealther-option input {
+    margin: 0;
+}
+
+.wealther-option-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+}
+
+.wealther-option-label {
+    margin-right: 0.15rem;
+    font-size: 0.7em;
+    opacity: 0.7;
+}
+
+.wealther-option-chip {
+    appearance: none;
+    font: inherit;
+    font-size: 0.7em;
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    background: rgba(128, 128, 128, 0.08);
+    color: inherit;
+    cursor: pointer;
+}
+
+.wealther-option-chip.is-active {
+    font-weight: 600;
+    border-color: rgba(128, 128, 128, 0.8);
+    background: rgba(128, 128, 128, 0.3);
+}
+
+.wealther-filter-clear {
+    align-self: center;
+    flex: 0 0 auto;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: calc(var(--wealther-filter-control-height, 1.9rem) - 2px);
+    height: calc(var(--wealther-filter-control-height, 1.9rem) - 2px);
+    padding: 0;
+    border-radius: 3px;
+    border: 1px dashed rgba(128, 128, 128, 0.5);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.wealther-filter-clear:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.wealther-items-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.9em;
+}
+
+.wealther-items-table th,
+.wealther-items-table td {
+    box-sizing: border-box;
+    padding: 0.3rem 0.45rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    vertical-align: middle;
+}
+
+/* Keep the header visible while scrolling the Items tab */
+.wealther-items-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 0;
+    text-align: left;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+    white-space: nowrap;
+    color: var(--text-dark, inherit);
+    background: var(--bg, var(--color-background, #f8f4f1));
+    border-bottom: 1px solid rgba(128, 128, 128, 0.4);
+}
+
+.wealther-th-button,
+.wealther-th-static {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-width: 0;
+    width: 100%;
+    padding: 0.3rem 0.7rem 0.3rem 0.3rem;
+}
+
+.wealther-th-button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+/* Beat Foundry's generic button color so titles are visible without hover */
+.wealther-items-table thead th .wealther-th-button,
+.wealther-items-table thead th .wealther-th-static {
+    color: inherit;
+}
+
+.wealther-th-button:hover {
+    color: var(--color-pf-primary, inherit);
+}
+
+.wealther-th-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wealther-th-button i {
+    flex: 0 0 auto;
+    opacity: 0.7;
+}
+
+.wealther-items-table th.wealther-right {
+    text-align: right;
+}
+
+/* Fixed layout keeps the table exactly as wide as the party sheet. Each
+   column gets a natural-ish width; the item name column absorbs the rest. */
+   .wealther-items-table th[data-col="rank"] {
+       width: 4%;
+   }
+
+   .wealther-items-table th[data-col="owner"] {
+       width: 11%;
+   }
+
+   .wealther-items-table th[data-col="type"] {
+       width: 13%;
+   }
+
+   .wealther-items-table th[data-col="level"] {
+       width: 8%;
+   }
+
+   .wealther-items-table th[data-col="rarity"] {
+       width: 9%;
+   }
+
+   .wealther-items-table th[data-col="quantity"] {
+       width: 8%;
+   }
+
+   .wealther-items-table th[data-col="copper"] {
+       width: 10.5%;
+   }
+
+   .wealther-items-table th[data-col="share"] {
+       width: 12%;
+   }
+
+   .wealther-items-table th[data-col="count"] {
+       width: 7%;
+   }
+
+   .wealther-items-table th[data-col="name"] {
+       width: 18%;
+   }
+
+/* The hidden rarity column's width goes to the item name. */
+.wealther-items-table.is-rarity-hidden th[data-col="name"] {
+    width: 27%;
+}
+
+.wealther-items-table tbody tr:nth-child(even) {
+    background: rgba(128, 128, 128, 0.045);
+}
+
+.wealther-items-table tbody tr:hover {
+    background: rgba(128, 128, 128, 0.1);
+}
+
+.wealther-items-table tr.is-excluded {
+    opacity: 0.55;
+}
+
+.wealther-center {
+    text-align: center;
+}
+
+.wealther-item-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Up to two lines of the name, then clamp */
+.wealther-item-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+
+/* Rarity color moved onto the name when the Rarity column is hidden */
+.wealther-item-name.rarity-uncommon {
+    color: var(--color-rarity-uncommon, #c45500);
+}
+
+.wealther-item-name.rarity-rare {
+    color: var(--color-rarity-rare, #1a5fb4);
+}
+
+.wealther-item-name.rarity-unique {
+    color: var(--color-rarity-unique, #7b1fa2);
+}
+
+.wealther-item-cell .wealther-chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wealther-owner-cell {
+    overflow: hidden;
+}
+
+.wealther-owner-link {
+    appearance: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    line-height: 1.2;
+    cursor: pointer;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.wealther-owner-link:hover {
+    text-decoration: underline;
+}
+
+.wealther-type-cell {
+    overflow: hidden;
+}
+
+.wealther-type-cell .wealther-chip {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.wealther-rarity-cell,
+.wealther-value-cell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wealther-value-cell {
+    text-align: right;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.wealther-qty-cell {
+    padding-left: 0.15rem;
+    padding-right: 0.15rem;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.wealther-item-img {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 3px;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    object-fit: cover;
+    background: rgba(128, 128, 128, 0.1);
+    flex-shrink: 0;
+}
+
+/* Short highlight when an item is focused from the Wealther table */
+@keyframes wealther-item-glow {
+    0%,
+    100% {
+        box-shadow: inset 0 0 0 0 rgba(255, 215, 0, 0);
+    }
+    15% {
+        box-shadow:
+            inset 0 0 0 2px rgba(255, 215, 0, 0.9),
+            inset 0 0 14px 4px rgba(255, 215, 0, 0.65);
+    }
+    60% {
+        box-shadow:
+            inset 0 0 0 2px rgba(255, 215, 0, 0.55),
+            inset 0 0 8px 2px rgba(255, 215, 0, 0.35);
+    }
+}
+
+.wealther-item-glow {
+    border-radius: 4px;
+    animation: wealther-item-glow 2.5s ease-out;
+}
+
+.wealther-category-summary {
+    margin-top: 1.25rem;
+}
+
+.wealther-category-table {
+    max-width: 480px;
+}
+
+/* ---------------------------------------------------------------------------
+   Settings panel
+   --------------------------------------------------------------------------- */
+
+.wealther-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 640px;
+}
+
+.wealther-setting {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.06);
+}
+
+.wealther-setting-label {
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+.wealther-setting select {
+    align-self: flex-start;
+    min-width: 200px;
+}
+
+.wealther-setting-checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.wealther-target-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.wealther-target-controls input[type="number"] {
+    width: 9rem;
+}
+
+.wealther-target-controls input:disabled {
+    opacity: 0.5;
+}
+
+.wealther-target-breakdown {
+    font-size: 0.8em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-top: 0.25rem;
+    padding-top: 0.4rem;
+    border-top: 1px dashed rgba(128, 128, 128, 0.35);
+}
+
+.wealther-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    margin-right: 1rem;
+}
+
+.wealther-excluded-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+}
+
+.wealther-excluded-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.wealther-excluded-item:hover {
+    background: rgba(128, 128, 128, 0.1);
+}
+
+.wealther-excluded-item.is-excluded {
+    opacity: 0.6;
+}
+
+.wealther-excluded-item.is-excluded span {
+    text-decoration: line-through;
+}
+
+.wealther-excluded-item .wealther-member-img {
+    width: 1.6rem;
+    height: 1.6rem;
+}
+
+.wealther-setting-actions {
+    gap: 0.6rem;
+}
+
+.wealther-button {
+    appearance: none;
+    font: inherit;
+    align-self: flex-start;
+    padding: 0.35rem 0.9rem;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    background: rgba(128, 128, 128, 0.15);
+    color: inherit;
+    cursor: pointer;
+}
+
+.wealther-button:hover {
+    background: rgba(128, 128, 128, 0.25);
+}
+
+/* ---------------------------------------------------------------------------
+   Item sheet: rune-sharing GM note
+   --------------------------------------------------------------------------- */
+
+.wealther-rune-note {
+    margin: 0.6rem 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid rgba(180, 140, 40, 0.45);
+    border-left-width: 3px;
+    border-radius: 5px;
+    background: rgba(180, 140, 40, 0.07);
+    font-size: 0.8em;
+}
+
+.wealther-rune-note h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.wealther-rune-note p {
+    margin: 0.25rem 0;
+}
+
+.wealther-rune-note pre {
+    margin: 0.3rem 0;
+    padding: 0.4rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.8em;
+}
+
+.wealther-rune-note code {
+    font-family: var(--font-mono, monospace);
+}
+
+/* Flash a setting in Foundry's settings page */
+@keyframes wealther-setting-flash {
+    0%,
+    100% {
+        box-shadow: inset 0 0 0 0 rgba(255, 215, 0, 0);
+    }
+    15% {
+        box-shadow:
+            inset 0 0 0 2px rgba(255, 215, 0, 0.9),
+            inset 0 0 14px 4px rgba(255, 215, 0, 0.6);
+    }
+    60% {
+        box-shadow: inset 0 0 0 2px rgba(255, 215, 0, 0.5);
+    }
+}
+
+.wealther-setting-highlight {
+    border-radius: 4px;
+    animation: wealther-setting-flash 2.5s ease-out;
+}
+
+/* Group headings injected into Foundry's settings page */
+.wealther-settings-group-header {
+    margin: 0.75rem 0 0.25rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+}
+
+.wealther-settings-group-header:first-child {
+    margin-top: 0;
+}
+
+/* Inline guideline comparison under the guideline setting */
+.wealther-guideline-comparison {
+    margin: 0.25rem 0 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.055);
+}
+
+.wealther-guideline-help {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.wealther-guideline-help-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+}
+
+.wealther-guideline-help-size,
+.wealther-guideline-help-zoom {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.wealther-guideline-help-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.9em;
+}
+
+.wealther-guideline-help-legend > span,
+.wealther-guideline-help-legend > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.wealther-guideline-help-legend > button {
+    appearance: none;
+    padding: 0 0.2rem;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    opacity: 0.45;
+}
+
+.wealther-guideline-help-legend > button.is-active {
+    opacity: 1;
+}
+
+.wealther-guideline-help-legend > button:hover {
+    background: rgba(128, 128, 128, 0.16);
+}
+
+/* Reset-settings result list */
+.wealther-reset-result {
+    margin-top: 0.5rem;
+}
+
+.wealther-reset-count {
+    margin: 0.25rem 0;
+    font-weight: 600;
+}
+
+.wealther-reset-list {
+    margin: 0.15rem 0 0.35rem;
+    padding-left: 1.2rem;
+    max-height: 14rem;
+    overflow-y: auto;
+    font-size: 0.85em;
+}
+
+.wealther-reset-list li {
+    margin: 0.1rem 0;
+}
+
+.wealther-reset-list.is-skipped {
+    opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------------------
+   Wealth history
+   --------------------------------------------------------------------------- */
+
+.wealther-history {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.wealther-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.wealther-history-header .wealther-section-title {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.wealther-history-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: nowrap;
+}
+
+.wealther-history-actions .wealther-button {
+    flex: 0 0 auto;
+    width: auto;
+    font-size: 0.8em;
+    padding: 0.2rem 0.5rem;
+}
+
+.wealther-history-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 1.5rem;
+}
+
+.wealther-line-chart {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.35rem;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.055);
+}
+
+.wealther-line-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.wealther-line-grid {
+    stroke: rgba(128, 128, 128, 0.25);
+    stroke-width: 1;
+}
+
+.wealther-line-axis {
+    fill: currentColor;
+    opacity: 0.65;
+    font-size: 9px;
+}
+
+.wealther-line-reference-label {
+    fill: currentColor;
+    opacity: 0.5;
+    font-size: 8px;
+    pointer-events: none;
+}
+
+.wealther-line-point {
+    cursor: default;
+}
+
+.wealther-line-point:hover circle:first-child {
+    stroke: currentColor;
+    stroke-width: 1;
+}
+
+.wealther-history-hint-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.wealther-history-hint-row .wealther-note {
+    margin: 0;
+}
+
+.wealther-history-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.8em;
+}
+
+.wealther-history-legend-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.5rem;
+}
+
+.wealther-history-legend-label {
+    appearance: none;
+    min-width: 4.5rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8em;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+    cursor: pointer;
+}
+
+.wealther-history-legend-label:hover {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+.wealther-history-series-toggle {
+    appearance: none;
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.35rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8em;
+    opacity: 0.45;
+    cursor: pointer;
+}
+
+.wealther-history-series-toggle.is-active {
+    opacity: 1;
+}
+
+.wealther-history-series-toggle:hover {
+    background: rgba(128, 128, 128, 0.16);
+    border-color: rgba(128, 128, 128, 0.35);
+}
+
+.wealther-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8em;
+}
+
+.wealther-history-table th,
+.wealther-history-table td {
+    padding: 0.25rem 0.4rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    white-space: nowrap;
+    text-align: left;
+}
+
+.wealther-history-table th {
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.4);
+}
+
+.wealther-history-table tbody tr:hover {
+    background: rgba(128, 128, 128, 0.08);
+}
+
+.wealther-history-date-input {
+    font: inherit;
+    font-size: 0.85em;
+    padding: 0 0.2rem;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 3px;
+    background: rgba(128, 128, 128, 0.1);
+    color: inherit;
+}
+
+.wealther-history-delete {
+    appearance: none;
+    padding: 0 0.15rem;
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+}
+
+.wealther-history-delete:hover {
+    opacity: 1;
+    color: #c44;
+}
+
+/* ---------------------------------------------------------------------------
+   Standalone app window
+   --------------------------------------------------------------------------- */
+
+.application.wealther .window-content {
+    overflow: hidden;
+}
+
+.application.wealther .wealther-dashboard {
+    height: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   Narrow sheets / windows
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+    .wealther-member-row {
+        grid-template-columns:
+            1.4rem 1.6rem minmax(5rem, 1.3fr) 1.0rem 4.6rem
+            minmax(4rem, 1fr) 4rem 4.8rem;
+    }
+
+    /* Hide share + include columns when space is tight */
+    .wealther-member-row > .wealther-member-share,
+    .wealther-member-row > .wealther-member-include {
+        display: none;
+    }
+}
