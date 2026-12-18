@@ -1,14 +1,18 @@
 # PF2e Wealther
 
-A Foundry VTT **v14** module for the **Pathfinder Second Edition** system that tracks, explains and compares party wealth against the PF2e treasure guidelines.
+A Foundry VTT **v14** module for the **Pathfinder Second Edition**(PF2e) system that tracks, explains and compares party wealth against the PF2e treasure guidelines.
 
 Wealther adds a **Wealth** tab to the PF2e party sheet (and a standalone window via `game.pf2eWealther.open()`). It shows where every copper is, who holds it, how the party compares to the guideline for its level, and what the party can still be given before it runs over budget.
 
 ## Installation
 
 1. Install it from the manifest URL in Foundry's Add-on Modules → Install Module, paste the manifest URL:    
-`https://github.com/Pauliomat/PF2e-Wealther/releases/latest/download/module.json`    
-2. Restart Foundry and enable **PF2e Wealther** in your world.
+
+```text
+https://github.com/Pauliomat/PF2e-Wealther/releases/latest/download/module.json
+```    
+
+2. Enable **PF2e Wealther** in your world.
 
 Requires Foundry VTT **v14** (verified on 14.371) and the **PF2e system**.
 
@@ -180,6 +184,12 @@ When the GM note option is enabled, opening a rune-sharing item shows a compact 
 ```
 
 Optional: `"properties":["potency","striking"]`.
+
+## Future plans
+- Add pictures to the README to showcase the UI of the module
+- Fix the graphs y-axis to only accept values cleanly divisible by 100
+- Add a buyers suggestion based on the rules of PF2e, (Fundamental items like rune upgrades for armor and weapons,... and other kinds of items depending on class, free character/party wealth/wealth distribution)
+- Add a (gm only) Loot generator based on the aforementioned item suggestion feature to be able sprinkle loot into containers throughout the campaigns level progression.
 
 ## Opening Wealther
 
