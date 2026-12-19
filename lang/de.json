@@ -570,11 +570,46 @@
       "TooltipPercent": "1× {name} für {value} verkaufen ({percent} % des Werts von {original}). Alt+Klick verkauft alle {count}.",
       "Error": "Dieser Gegenstand konnte nicht verkauft werden."
     },
+    "SF2e": {
+      "Overview": {
+        "Note": "Richtwert aus <em>Starfinder GM Core S. 58: Gruppenvermögen nach Stufe</em>, kumuliert ab Stufe 0 (150 Credits pro SC) bis zur Gruppenstufe. Jede Stufe addiert den Gesamtwert der Tabelle für vier SC plus die angegebene Währung pro zusätzlichem SC für jeden weiteren SC (Paizo) oder den auf die Gruppengröße skalierten Gesamtwert (Gesamtwert ÷ 4 × Gruppengröße, Hausregel). Der zusätzliche permanente Gegenstand und die Verbrauchsgüter werden nicht separat bewertet.",
+        "Stats": {
+          "CurrencyGpNote": "in Credits"
+        },
+        "Formula": {
+          "CustomRow": "Stufe {level}: {value} Credits",
+          "Base": "150 Credits × Gruppengröße ({size})",
+          "PaizoRow": "Stufe {level}: Gesamtwert ({total} Credits) + max(0, Gruppengröße ({size}) − 4) × Währung pro zusätzlichem SC ({extra} Credits) = {value} Credits",
+          "HomebrewRow": "Stufe {level}: Gesamtwert ({total} Credits) ÷ 4 × Gruppengröße ({size}) = {value} Credits"
+        }
+      },
+      "Settings": {
+        "Module": {
+          "CurrencyInGp": {
+            "Name": "Währung in GM anzeigen",
+            "Hint": "Ohne Wirkung in Starfinder 2e, dort wird Währung immer in Credits angezeigt."
+          },
+          "GuidelineTable": {
+            "Name": "Eigene Richtwerttabelle",
+            "Hint": "(Nur SL) Kommagetrennte Credits pro Stufe, Stufe 1 zuerst. Beispiel für die normale 4-SC-Tabelle: 1750, 3000, 5000, 8500, 13500, 20000, 29000, 40000, 57000, 80000, 115000, 165000, 250000, 365000, 545000, 825000, 1280000, 2080000, 3550000, 4900000"
+          },
+          "TargetWealthOverride": {
+            "Name": "Ziel-Gruppenvermögen überschreiben (Credits)",
+            "Hint": "(Nur SL) Gegen diesen festen Credit-Wert statt den Richtwert der Schatztabelle vergleichen. 0 = Richtwert verwenden."
+          },
+          "UsedUpWealth": {
+            "Name": "Verbrauchtes Vermögen (Credits)",
+            "Hint": "(Nur SL) Vermögen, das die Gruppe bereits verbraucht, verkauft oder ausgegeben hat (getrunkene Tränke, benutzte Schriftrollen, …). Wird in der Übersicht als eigene Kennzahl angezeigt."
+          }
+        }
+      }
+    },
     "Currency": {
       "PP": "PM",
       "GP": "GM",
       "SP": "SM",
-      "CP": "KM"
+      "CP": "KM",
+      "Credits": "Credits"
     }
   }
 }

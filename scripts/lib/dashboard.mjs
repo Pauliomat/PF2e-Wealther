@@ -15,6 +15,7 @@ import {
     categoryLabel,
     colorBlindMode,
     consumableTypeLabel,
+    displayUnitsPerGp,
     divergingColor,
     escapeHtml,
     F,
@@ -576,26 +577,28 @@ export function buildDashboard(party, context = {}) {
         // Keep the first line identical to the compact tooltip, then append
         // the per-level details below it.
         const rows = [header, compact];
+        // The rows show raw gp figures; Starfinder 2e shows them in credits.
+        const unitsPerGp = displayUnitsPerGp();
         for (const entry of guideline.breakdown ?? []) {
             if (mode === "scaled") {
                 rows.push(
                     F("Overview.Formula.HomebrewRow", {
                         level: entry.level,
-                        total: entry.total,
+                        total: entry.total * unitsPerGp,
                         size,
-                        value: entry.value,
+                        value: entry.value * unitsPerGp,
                     }),
                 );
             } else if (mode === "formula" || mode === "table") {
-                rows.push(F("Overview.Formula.CustomRow", { level: entry.level, value: entry.value }));
+                rows.push(F("Overview.Formula.CustomRow", { level: entry.level, value: entry.value * unitsPerGp }));
             } else {
                 rows.push(
                     F("Overview.Formula.PaizoRow", {
                         level: entry.level,
-                        total: entry.total,
+                        total: entry.total * unitsPerGp,
                         size,
-                        extra: entry.perAdditionalPc,
-                        value: entry.value,
+                        extra: entry.perAdditionalPc * unitsPerGp,
+                        value: entry.value * unitsPerGp,
                     }),
                 );
             }

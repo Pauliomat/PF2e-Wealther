@@ -8,6 +8,32 @@ export function isSupportedSystem() {
     return SUPPORTED_SYSTEMS.includes(game.system?.id);
 }
 
+/** Whether values are shown in credits (Starfinder 2e) instead of gp. One credit is worth one silver piece. */
+export function usesCredits() {
+    return globalThis.game?.system?.id === "sf2e";
+}
+
+/**
+ * Amount of the shown currency per gp: 10 when values are shown and entered in
+ * credits, else 1. Entered values are divided by this to get gp.
+ * @returns {number}
+ */
+export function displayUnitsPerGp() {
+    return usesCredits() ? 10 : 1;
+}
+
+/**
+ * Full key of a Wealther string. In Starfinder 2e a `WEALther.SF2e.*` override
+ * of the same key wins, for strings that name gp.
+ * @param {string} key
+ * @returns {string}
+ */
+export function langKey(key) {
+    const override = `WEALther.SF2e.${key}`;
+    if (usesCredits() && game.i18n.has?.(override, false)) return override;
+    return `WEALther.${key}`;
+}
+
 /** Default maximum of the budget gauge, as a ratio of the guideline (250%). */
 export const DEFAULT_GAUGE_MAX_RATIO = 2.5;
 
@@ -298,7 +324,7 @@ const NUMBER_FORMAT = new Intl.NumberFormat(undefined, { maximumFractionDigits: 
 
 /**
  * Localized currency abbreviation with an English fallback.
- * @param {"PP"|"GP"|"SP"|"CP"} key
+ * @param {"PP"|"GP"|"SP"|"CP"|"Credits"} key
  * @param {string} fallback
  * @returns {string}
  */
@@ -311,6 +337,7 @@ function currencyUnit(key, fallback) {
 }
 
 export function formatCopperAsGp(copper) {
+    if (usesCredits()) return formatCredits(copper);
     const gp = (copper || 0) / 100;
     const rounded = Math.round(gp * 100) / 100;
     return `${NUMBER_FORMAT.format(rounded)} ${currencyUnit("GP", "gp")}`;
@@ -322,8 +349,19 @@ export function formatCopperAsGp(copper) {
  * @returns {string}
  */
 export function formatGp(gp) {
+    if (usesCredits()) return formatCredits((Number(gp) || 0) * 100);
     const value = Math.round((Number(gp) || 0) * 100) / 100;
     return `${NUMBER_FORMAT.format(value)} ${currencyUnit("GP", "gp")}`;
+}
+
+/**
+ * Format a copper total as credits, e.g. 123456 → "12,345.6 credits".
+ * @param {number} copper
+ * @returns {string}
+ */
+export function formatCredits(copper) {
+    const credits = Math.round(copper || 0) / 10;
+    return `${NUMBER_FORMAT.format(credits)} ${currencyUnit("Credits", "credits")}`;
 }
 
 /**
@@ -333,6 +371,7 @@ export function formatGp(gp) {
  * @returns {string}
  */
 export function formatCopper(copper) {
+    if (usesCredits()) return formatCredits(copper);
     const total = Math.max(0, Math.round(copper || 0));
     const pp = Math.floor(total / 1000);
     const gp = Math.floor((total % 1000) / 100);
@@ -377,12 +416,12 @@ export function escapeHtml(value) {
 
 /** Localize a Wealther string. @param {string} key @returns {string} */
 export function L(key) {
-    return game.i18n.localize(`WEALther.${key}`);
+    return game.i18n.localize(langKey(key));
 }
 
 /** Format a Wealther string. @param {string} key @param {object} data @returns {string} */
 export function F(key, data) {
-    return game.i18n.format(`WEALther.${key}`, data);
+    return game.i18n.format(langKey(key), data);
 }
 
 /**

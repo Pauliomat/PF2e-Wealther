@@ -7,7 +7,7 @@
  */
 
 import { expectedPartyWealth, treasureRow } from "./treasure-table.mjs";
-import { WEALTH_CATEGORIES } from "./constants.mjs";
+import { displayUnitsPerGp, WEALTH_CATEGORIES } from "./constants.mjs";
 import { MODULE_ID, setting, SETTING } from "./settings.mjs";
 import { getConsumedLog, getTrackedConsumedCopper, sumTrackedConsumedCopper } from "./consumable-tracking.mjs";
 
@@ -305,7 +305,9 @@ export function parseMemberOverrides(raw) {
 export function getWealtherOptions(party) {
     const flags = party?.flags?.[FLAG_SCOPE] ?? {};
     const levelOverride = Number(setting(SETTING.treasureLevel)) || 0;
-    const targetOverride = Number(setting(SETTING.targetWealthOverride)) || 0;
+    // Entered in credits in Starfinder 2e; Wealther works in gp.
+    const unitsPerGp = displayUnitsPerGp();
+    const targetOverride = (Number(setting(SETTING.targetWealthOverride)) || 0) / unitsPerGp;
     const guidelineMode = setting(SETTING.guidelineMode);
     return {
         levelOverride: levelOverride > 0 ? levelOverride : null,
@@ -320,7 +322,7 @@ export function getWealtherOptions(party) {
         guidelineBoost: Math.min(10, Math.max(0, Number(setting(SETTING.guidelineBoost)) || 1)),
         guidelineFormula: String(setting(SETTING.guidelineFormula) ?? ""),
         guidelineTable: String(setting(SETTING.guidelineTable) ?? ""),
-        usedUpWealth: Math.max(0, Number(setting(SETTING.usedUpWealth)) || 0),
+        usedUpWealth: Math.max(0, Number(setting(SETTING.usedUpWealth)) || 0) / unitsPerGp,
         usedUpCountsTowardGuideline: setting(SETTING.usedUpCountsTowardGuideline) === true,
         autoExcludeCompanions: setting(SETTING.autoExcludeCompanions),
         attributeUsedUpToMembers: setting(SETTING.attributeUsedUpToMembers) === true,

@@ -6,7 +6,7 @@
  * groups can tailor Wealther to their table without touching the code.
  */
 
-import { escapeHtml } from "./constants.mjs";
+import { escapeHtml, usesCredits } from "./constants.mjs";
 import { createGuidelineComparison } from "./guideline-help.mjs";
 
 /** The module id, as declared in module.json. */
@@ -169,6 +169,14 @@ const GM_ONLY_SETTINGS = new Set([
     SETTING.includeStashByDefault,
     SETTING.sellFromPartyStash,
     SETTING.sellValuePercent,
+]);
+
+/** Settings whose name or hint names gp, with `WEALther.SF2e.*` versions in credits. */
+const CREDIT_LABEL_SETTINGS = new Set([
+    SETTING.currencyInGp,
+    SETTING.guidelineTable,
+    SETTING.targetWealthOverride,
+    SETTING.usedUpWealth,
 ]);
 
 /**
@@ -759,10 +767,19 @@ export function registerSettings() {
     pending.sort((a, b) => a.group - b.group || a.key.localeCompare(b.key));
     for (const { key, data } of pending) {
         const userOnChange = data.onChange;
+        // These labels name gp; Starfinder 2e uses its credits versions.
+        const labels =
+            usesCredits() && CREDIT_LABEL_SETTINGS.has(key)
+                ? {
+                      name: data.name.replace("WEALther.", "WEALther.SF2e."),
+                      hint: data.hint.replace("WEALther.", "WEALther.SF2e."),
+                  }
+                : {};
         game.settings.register(MODULE_ID, key, {
             scope: GM_ONLY_SETTINGS.has(key) ? "world" : "client",
             config: true,
             ...data,
+            ...labels,
             onChange: (value) => {
                 invalidateSettingCache();
                 Hooks.callAll("wealtherSettingChanged", key, value);

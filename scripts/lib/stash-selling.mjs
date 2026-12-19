@@ -11,7 +11,7 @@
  * disabled in Foundry's settings.
  */
 
-import { F, formatCopperAsGp, isSupportedSystem, L } from "./constants.mjs";
+import { F, formatCopperAsGp, isSupportedSystem, L, usesCredits } from "./constants.mjs";
 import {
     consumeSettingHighlight,
     injectSettingsGroupHeaders,
@@ -75,12 +75,14 @@ export function salePercentFor(item) {
 }
 
 /**
- * Split a copper amount into gp/sp/cp (never platinum).
+ * Split a copper amount into gp/sp/cp (never platinum), or whole credits in
+ * Starfinder 2e.
  * @param {number} copper
- * @returns {{ gp: number, sp: number, cp: number }}
+ * @returns {{ gp: number, sp: number, cp: number }|{ credits: number }}
  */
 export function copperToCoins(copper) {
     const total = Math.max(0, Math.round(copper) || 0);
+    if (usesCredits()) return { credits: Math.floor(total / 10) };
     return {
         gp: Math.floor(total / 100),
         sp: Math.floor((total % 100) / 10),
@@ -108,7 +110,7 @@ export async function sellStashItem(actor, itemId, sellAll = false) {
     const percent = salePercentFor(item);
     const copper = Math.floor(unitCopper * count * (percent / 100));
     const coins = copperToCoins(copper);
-    const hasCoins = coins.gp > 0 || coins.sp > 0 || coins.cp > 0;
+    const hasCoins = Object.values(coins).some((value) => value > 0);
 
     const inventory = actor.inventory;
     // PF2e 8.x calls it addCurrency; 7.x used addCoins.
