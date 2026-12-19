@@ -361,7 +361,7 @@ export function formatGp(gp) {
  */
 export function formatCredits(copper) {
     const credits = Math.round(copper || 0) / 10;
-    return `${NUMBER_FORMAT.format(credits)} ${currencyUnit("Credits", "credits")}`;
+    return `${NUMBER_FORMAT.format(credits)} ${currencyUnit("Credits", "₡")}`;
 }
 
 /**
