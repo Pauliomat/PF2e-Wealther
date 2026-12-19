@@ -369,6 +369,22 @@ nav.sub-nav a[data-tab] i {
     opacity: 0.45;
 }
 
+.wealther-gauge-marker.is-xp {
+    background: #009e73;
+    opacity: 1;
+    width: 2px;
+}
+
+.wealther-gauge-marker-label.is-xp {
+    color: #009e73;
+    opacity: 1;
+    font-weight: 600;
+}
+
+.wealther-xp-line {
+    opacity: 0.95;
+}
+
 .wealther-gauge-labels {
     position: relative;
     height: 1.1rem;

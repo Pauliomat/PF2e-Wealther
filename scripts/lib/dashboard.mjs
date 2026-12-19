@@ -375,6 +375,11 @@ export function buildDashboard(party, context = {}) {
         const maxPercent = Math.max(100, Number(setting(SETTING.gaugeMaxPercent)) || 250);
         const maxRatio = maxPercent / 100;
         const showGuideline = isGM || !setting(SETTING.hideGuidelineFromPlayers);
+        const showXp =
+            showGuideline &&
+            setting(SETTING.showXpGuideline) &&
+            data.xp?.tracked === true &&
+            Number.isFinite(data.xp.expectedCopper);
 
         // Gauge + status chip
         if (showGuideline) {
@@ -390,6 +395,20 @@ export function buildDashboard(party, context = {}) {
                               : L("Overview.Gauge.Loot200"),
                   }))
                 : [];
+            if (showXp && data.expectedCopper > 0) {
+                const xpRatio = data.xp.expectedCopper / data.expectedCopper;
+                if (xpRatio <= maxRatio) {
+                    markers.push({
+                        ratio: xpRatio,
+                        label: L("Overview.XpMarker"),
+                        className: "is-xp",
+                        title: F("Overview.XpMarkerTitle", {
+                            level: data.xp.fractionalLevel.toFixed(1),
+                            value: formatCopperAsGp(data.xp.expectedCopper),
+                        }),
+                    });
+                }
+            }
             const gauge = budgetGauge({
                 ratio,
                 color: divergingColor(t),
@@ -439,6 +458,27 @@ export function buildDashboard(party, context = {}) {
         // intentionally not shown; the Difference headline already covers them.
         if (showGuideline && Math.abs(difference) <= 100) {
             wrapper.appendChild(el("p", "wealther-budget-line", escapeHtml(L("Overview.OnGuideline"))));
+        }
+
+        if (showXp) {
+            const xpDelta = data.totalCopper - data.xp.expectedCopper;
+            const xpLine = el("p", "wealther-budget-line wealther-xp-line");
+            xpLine.innerHTML = `${escapeHtml(L("Overview.XpExpected"))}: <strong>${escapeHtml(
+                formatCopperAsGp(data.xp.expectedCopper),
+            )}</strong> <span class="wealther-muted">(${escapeHtml(
+                F("Overview.XpProgress", {
+                    percent: Math.round(data.xp.percent * 100),
+                    level: data.xp.fractionalLevel.toFixed(1),
+                }),
+            )})</span> <span style="color: ${divergingColor(
+                ratioToT(data.xp.expectedCopper > 0 ? data.totalCopper / data.xp.expectedCopper : 1),
+            )}">${xpDelta >= 0 ? "+" : "-"}${escapeHtml(formatCopperAsGp(Math.abs(xpDelta)))}</span>`;
+            xpLine.title = F("Overview.XpHint", {
+                value: Math.round(data.xp.value),
+                max: Math.round(data.xp.max),
+                spread: data.xp.spread.toFixed(2),
+            });
+            wrapper.appendChild(xpLine);
         }
 
         // Statistics: a muted meta group plus the wealth facts.
@@ -1675,7 +1715,7 @@ export function buildDashboard(party, context = {}) {
      * @param {Array<object>} history
      * @returns {Array<object>}
      */
-    function buildHistorySeries(history) {
+    function buildHistorySeries(history, xValue = (entry) => entry.t) {
         const series = [
             {
                 // The party line lives in the Members group as its first,
@@ -1685,7 +1725,7 @@ export function buildDashboard(party, context = {}) {
                 defaultEnabled: false,
                 label: L("History.Series.Total"),
                 color: "#111111",
-                points: history.map((entry) => ({ x: entry.t, y: entry.total })),
+                points: history.map((entry) => ({ x: xValue(entry), y: entry.total })),
             },
             {
                 // Used-up wealth is a consumables/category concept.
@@ -1693,7 +1733,7 @@ export function buildDashboard(party, context = {}) {
                 group: "category",
                 label: L("History.Series.UsedUp"),
                 color: usedUpColor(),
-                points: history.map((entry) => ({ x: entry.t, y: entry.used })),
+                points: history.map((entry) => ({ x: xValue(entry), y: entry.used })),
             },
         ];
 
@@ -1708,7 +1748,7 @@ export function buildDashboard(party, context = {}) {
             const points = [];
             for (const entry of history) {
                 const found = (entry.members ?? []).find(([id]) => id === uuid);
-                if (found) points.push({ x: entry.t, y: found[1] });
+                if (found) points.push({ x: xValue(entry), y: found[1] });
             }
             if (points.length === 0) continue;
             const actor = memberActors.get(uuid);
@@ -1729,7 +1769,7 @@ export function buildDashboard(party, context = {}) {
             const points = [];
             for (const entry of history) {
                 const value = entry.categories?.[key];
-                if (value !== undefined) points.push({ x: entry.t, y: value });
+                if (value !== undefined) points.push({ x: xValue(entry), y: value });
             }
             if (points.length === 0) continue;
             // The baseline zero-fills every known category; don't clutter the
@@ -1791,6 +1831,17 @@ export function buildDashboard(party, context = {}) {
     function buildHistory(data) {
         const wrapper = el("div", "wealther-history");
         const history = readHistory(party);
+        const xpAxisAvailable = history.some((entry) => entry.xp?.m > 0);
+        const useXpAxis = setting(SETTING.historyXpAxis) && xpAxisAvailable;
+        const xValue = (entry) => (useXpAxis ? (entry.xp?.f ?? entry.lvl) : entry.t);
+        // One point per x value keeps XP-mode lines from zig-zagging.
+        const chartHistory = useXpAxis
+            ? (() => {
+                  const byX = new Map();
+                  for (const entry of history) byX.set(xValue(entry), entry);
+                  return [...byX.values()].sort((a, b) => xValue(a) - xValue(b));
+              })()
+            : history;
 
         const header = el("div", "wealther-history-header");
         header.appendChild(el("h3", "wealther-section-title", escapeHtml(L("History.Title"))));
@@ -1829,7 +1880,7 @@ export function buildDashboard(party, context = {}) {
             return wrapper;
         }
 
-        const allSeries = buildHistorySeries(history);
+        const allSeries = buildHistorySeries(chartHistory, xValue);
         // Default: only the actual member lines (the party line is disabled).
         // With no members at all, fall back to the party line so the chart is
         // not empty.
@@ -1865,7 +1916,9 @@ export function buildDashboard(party, context = {}) {
 
         wrapper.appendChild(
             lineChart(visibleSeries, {
-                formatX: (timestamp) => historyDate(timestamp, { dateOnly: true }),
+                formatX: useXpAxis
+                    ? (value) => `L${Number(value).toFixed(1).replace(/\.0$/, "")}`
+                    : (timestamp) => historyDate(timestamp, { dateOnly: true }),
                 // Only the helper labels snap to 100 gp; the guideline and
                 // wealth lines keep their exact values and positions.
                 formatY: (copper) => formatCopperAsGp(Math.round(copper / 10_000) * 10_000),
@@ -1883,13 +1936,24 @@ export function buildDashboard(party, context = {}) {
         snapshotInfo.title = L("History.SnapshotsHint");
         hintRow.appendChild(snapshotInfo);
         wrapper.appendChild(hintRow);
+        if (setting(SETTING.historyXpAxis)) {
+            wrapper.appendChild(
+                el(
+                    "p",
+                    "wealther-note wealther-muted",
+                    escapeHtml(useXpAxis ? L("History.XpAxisActive") : L("History.XpAxisUnavailable")),
+                ),
+            );
+        }
 
+        const hasXp = history.some((entry) => entry.xp?.m > 0);
         const table = el("table", "wealther-history-table");
         table.innerHTML = `
             <thead>
                 <tr>
                     <th scope="col">${escapeHtml(L("History.Table.Date"))}</th>
                     <th scope="col">${escapeHtml(L("History.Table.Level"))}</th>
+                    ${hasXp ? `<th scope="col">${escapeHtml(L("History.Table.Xp"))}</th>` : ""}
                     <th scope="col">${escapeHtml(L("History.Table.Size"))}</th>
                     <th scope="col" class="wealther-right">${escapeHtml(L("History.Table.Wealth"))}</th>
                     <th scope="col" class="wealther-right">${escapeHtml(L("History.Table.Guideline"))}</th>
@@ -1913,6 +1977,11 @@ export function buildDashboard(party, context = {}) {
                 return `<tr>
                     ${dateCell}
                     <td>${entry.lvl}</td>
+                    ${
+                        hasXp
+                            ? `<td>${entry.xp ? `${Math.round(entry.xp.v)} / ${Math.round(entry.xp.m)}` : "–"}</td>`
+                            : ""
+                    }
                     <td>${entry.size}</td>
                     <td class="wealther-right">${escapeHtml(formatCopperAsGp(entry.total))}</td>
                     <td class="wealther-right">${escapeHtml(formatCopperAsGp(entry.expected))}</td>

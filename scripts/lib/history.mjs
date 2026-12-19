@@ -59,6 +59,7 @@ function snapshotSignature(entry) {
         members,
         categories,
         entry.baseline ? "B" : "",
+        entry.xp ? `${entry.xp.f}:${entry.xp.v}:${entry.xp.m}` : "",
     ].join("|");
 }
 
@@ -220,6 +221,14 @@ function readHistoryUncapped(party) {
                       )
                     : {},
             baseline: entry.baseline === true,
+            xp:
+                entry.xp && typeof entry.xp === "object"
+                    ? {
+                          f: toNumber(entry.xp.f),
+                          v: toNumber(entry.xp.v),
+                          m: toNumber(entry.xp.m),
+                      }
+                    : null,
         });
     }
     entries.sort((a, b) => a.t - b.t);
@@ -250,6 +259,13 @@ export function snapshotFromData(data, timestamp = Date.now()) {
         expected: toNumber(data.expectedCopper),
         used: toNumber(data.usedUpCopper),
         currency: toNumber(data.currencyCopper),
+        xp: data.xp?.tracked
+            ? {
+                  f: toNumber(data.xp.fractionalLevel),
+                  v: toNumber(data.xp.value),
+                  m: toNumber(data.xp.max),
+              }
+            : null,
         members: (data.members ?? [])
             .filter((member) => member.actor?.uuid)
             .map((member) => [

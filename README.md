@@ -107,6 +107,7 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Consumables breakdown (scrolls, potions, elixirs, …) including used-up wealth as its own subcategory.
 - Category legend sortable by share of wealth, alphabetically, or by word length, with an ascending/descending toggle.
 - GM option to hide the guideline, difference, gauge and status from players.
+- Optional XP-adjusted expected line and gauge marker, interpolated between the previous and current level from average PC XP progress (off by default).
 
 ### Members tab
 
@@ -141,6 +142,7 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Per-member lines are shown by default; per-category lines are optional. Every line, or a whole group via its title, can be toggled from the grouped legend.
 - GMs can record, delete or clear snapshots. The first snapshot automatically gets a baseline entry (counted as level 1) with its date editable; the baseline button is always available to re-add or refresh it after member changes.
 - Automatic snapshots are on by default: while the world is running, the active GM records one per party every hour (configurable from 15 minutes to 24 hours).
+- Optional XP x-axis: when snapshots contain XP progress, plot fractional party level instead of time (off by default).
 - Unchanged periods are compressed to their first and last entry, and the history is capped by a GM-only setting (default 200 entries, oldest discarded first), so it cannot grow without bound. A warning is shown when the limit discards data.
 
 ### Stash selling

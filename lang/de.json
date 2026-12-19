@@ -68,6 +68,11 @@
       },
       "UsedUpLine": "Verbrauchtes Vermögen",
       "UsedUpHint": "Bereits verbrauchtes oder verkauftes Vermögen; es ist nicht mehr im Inventar der Gruppe.",
+      "XpExpected": "Erwartet bei EP",
+      "XpProgress": "Stufe {level} · {percent} % EP",
+      "XpHint": "Durchschnittliche SC-EP: {value} / {max}. Der erwartete Wert interpoliert den Richtwert zwischen vorheriger und aktueller Stufe. Eine Streuung von {spread} Stufen bedeutet unterschiedlichen Fortschritt der SC.",
+      "XpMarker": "EP",
+      "XpMarkerTitle": "EP-angepasstes erwartetes Vermögen auf Stufe {level}: {value}",
       "UsedUpDrilldown": {
         "Empty": "Es wurde noch kein verbrauchtes Vermögen erfasst.",
         "Manual": "Manueller Eintrag",
@@ -272,6 +277,7 @@
         "guideline": "Richtwert & Schatz",
         "usedUp": "Verbrauchtes Vermögen",
         "history": "Vermögensverlauf",
+        "xp": "EP & Fortschritt",
         "items": "Gegenstände & Verkauf",
         "display": "Anzeige & Oberfläche",
         "runes": "Runenweitergabe"
@@ -467,6 +473,14 @@
           "Name": "Automatische Vermögens-Snapshots",
           "Hint": "(Nur SL) Während die Welt läuft, erfasst die aktive SL im konfigurierten Intervall einen Snapshot pro Gruppe. Standardmäßig an."
         },
+        "ShowXpGuideline": {
+          "Name": "EP-angepassten Richtwert anzeigen",
+          "Hint": "Fügt eine zweite erwartete Vermögenslinie und Markierung in der Anzeige basierend auf dem durchschnittlichen SC-EP-Fortschritt hinzu. Standardmäßig aus."
+        },
+        "HistoryXpAxis": {
+          "Name": "EP als X-Achse im Verlauf verwenden",
+          "Hint": "Zeichnet den Vermögensverlauf nach Bruchteil der Gruppenstufe statt nach Zeit, wenn Snapshots EP-Daten enthalten. Standardmäßig aus."
+        },
         "HistoryAutoInterval": {
           "Name": "Intervall für automatische Snapshots",
           "Hint": "(Nur SL) Wie oft ein automatischer Vermögens-Snapshot erfasst wird. Die Prüfung läuft einmal pro Minute und schreibt nur, wenn das Intervall abgelaufen ist.",
@@ -558,6 +572,8 @@
       },
       "BandTitle": "Stufe {level} · Richtwert {value}",
       "GuidelineBands": "Graue Linien zeigen den Richtwert für jede Gruppenstufe bei aktueller Gruppengröße.",
+      "XpAxisActive": "X-Achse: EP-Fortschritt (Bruchteil der Stufe).",
+      "XpAxisUnavailable": "X-Achse: keine EP-Daten in diesen Snapshots; stattdessen wird die Zeit angezeigt.",
       "LimitReached": "Der Vermögensverlauf hat sein Limit von {limit} Snapshots erreicht. Ältere Snapshots werden verworfen. Das Limit kann in den Wealther-Moduleinstellungen geändert werden.",
       "LimitDiscarded": "Limit des Vermögensverlaufs erreicht: {similar} ähnliche und {oldest} ältere Snapshots verworfen. Das Limit ist {limit} und kann in den Wealther-Moduleinstellungen geändert werden.",
       "Legend": {
@@ -569,6 +585,7 @@
       "Table": {
         "Date": "Datum",
         "Level": "Stufe",
+        "Xp": "EP",
         "Size": "Größe",
         "Wealth": "Vermögen",
         "Guideline": "Richtwert",

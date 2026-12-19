@@ -33,6 +33,8 @@ export const SETTING = Object.freeze({
     hideRarityColumn: "hideRarityColumn",
     colorBlindMode: "colorBlindMode",
     colorBlindUserColors: "colorBlindUserColors",
+    showXpGuideline: "showXpGuideline",
+    historyXpAxis: "historyXpAxis",
     currencyInGp: "currencyInGp",
     usedUpWealth: "usedUpWealth",
     usedUpCountsTowardGuideline: "usedUpCountsTowardGuideline",
@@ -74,6 +76,8 @@ export const SETTING_DEFAULTS = Object.freeze({
     hideRarityColumn: true,
     colorBlindMode: "off",
     colorBlindUserColors: false,
+    showXpGuideline: false,
+    historyXpAxis: false,
     currencyInGp: true,
     usedUpWealth: 0, // gp already consumed/sold by the party
     usedUpCountsTowardGuideline: true,
@@ -435,6 +439,7 @@ const SETTING_GROUPS = Object.freeze({
     ],
     usedUp: ["notifyConsumableUse", "trackConsumableUse", "usedUpCountsTowardGuideline", "usedUpWealth"],
     history: ["historyAutoInterval", "historyAutoSnapshot", "historyMaxEntries"],
+    xp: ["historyXpAxis", "showXpGuideline"],
     items: ["countTemporaryItems", "perItemExclusion", "sellFromPartyStash", "sellValuePercent"],
     display: [
         "colorBlindMode",
@@ -618,6 +623,20 @@ export function registerSettings() {
         hint: "WEALther.Settings.Module.ColorBlindUserColors.Hint",
         type: Boolean,
         default: SETTING_DEFAULTS.colorBlindUserColors,
+    });
+
+    register(SETTING.showXpGuideline, {
+        name: "WEALther.Settings.Module.ShowXpGuideline.Name",
+        hint: "WEALther.Settings.Module.ShowXpGuideline.Hint",
+        type: Boolean,
+        default: SETTING_DEFAULTS.showXpGuideline,
+    });
+
+    register(SETTING.historyXpAxis, {
+        name: "WEALther.Settings.Module.HistoryXpAxis.Name",
+        hint: "WEALther.Settings.Module.HistoryXpAxis.Hint",
+        type: Boolean,
+        default: SETTING_DEFAULTS.historyXpAxis,
     });
 
     register(SETTING.hideRarityColumn, {

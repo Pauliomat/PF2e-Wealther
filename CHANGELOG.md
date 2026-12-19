@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.24.0
+
+- Moved the XP-adjusted guideline and History XP-axis settings into their own “XP & Progress” settings group.
+
+## 2.23.0
+
+- Added an optional XP-adjusted guideline line and gauge marker, interpolated between the previous and current level from average PC XP progress (off by default).
+- Added an optional XP x-axis for the History graph; snapshots now store XP progress (off by default).
+
 ## 2.22.0
 
 - Added an Undo button to the GM whisper that reports a consumed item; it removes that entry from Used Up Wealth as if it was never added.

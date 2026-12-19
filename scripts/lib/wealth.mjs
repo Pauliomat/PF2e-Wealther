@@ -364,6 +364,57 @@ export function getWealtherOptions(party) {
 }
 
 /**
+ * Aggregate PC XP into a fractional party level and interpolate the guideline.
+ * XP lives on character actors; companions are ignored.
+ * @param {Array<object>} memberEntries
+ * @param {number} partySize
+ * @param {{ mode: string, boost: number, formula: string, table: string }} guidelineOptions
+ * @returns {object}
+ */
+function computeXpState(memberEntries, partySize, guidelineOptions) {
+    const entries = [];
+    for (const member of memberEntries) {
+        if (member.actor.type !== "character") continue;
+        const data = member.actor.system?.details?.xp;
+        const max = Number(data?.max) || 0;
+        if (max <= 0) continue;
+        const value = Math.max(0, Number(data?.value) || 0);
+        const progress = Math.min(0.999, Math.max(0, value / max));
+        entries.push({
+            uuid: member.actor.uuid,
+            name: member.actor.name,
+            level: member.level,
+            value,
+            max,
+            progress,
+            fractional: Math.min(20, member.level + progress),
+        });
+    }
+
+    if (entries.length === 0) return { tracked: false, entries: [] };
+    const average = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const fractionalLevel = Math.min(20, average(entries.map((entry) => entry.fractional)));
+    const whole = Math.floor(fractionalLevel);
+    const progress = fractionalLevel - whole;
+    const before = expectedPartyWealth(Math.max(0, whole - 1), partySize, guidelineOptions).expected;
+    const at = expectedPartyWealth(whole, partySize, guidelineOptions).expected;
+    const expectedGp = before + progress * (at - before);
+
+    return {
+        tracked: true,
+        entries,
+        fractionalLevel,
+        value: average(entries.map((entry) => entry.value)),
+        max: average(entries.map((entry) => entry.max)),
+        percent: progress,
+        spread:
+            Math.max(...entries.map((entry) => entry.fractional)) -
+            Math.min(...entries.map((entry) => entry.fractional)),
+        expectedCopper: Math.round(expectedGp * 100),
+    };
+}
+
+/**
  * Compute the full party wealth picture.
  *
  * @param {ActorPF2e} party A PF2e party actor
@@ -635,12 +686,14 @@ export function computePartyWealth(party, { options, includeItems = true } = {})
     const guidelineMode = ["paizo", "scaled", "formula", "table"].includes(opts.guidelineMode)
         ? opts.guidelineMode
         : "paizo";
-    const guideline = expectedPartyWealth(level, partySize, {
+    const guidelineOptions = {
         mode: guidelineMode,
         boost: opts.guidelineBoost,
         formula: opts.guidelineFormula,
         table: opts.guidelineTable,
-    });
+    };
+    const guideline = expectedPartyWealth(level, partySize, guidelineOptions);
+    const xp = computeXpState(members, partySize, guidelineOptions);
     const expectedCopper =
         opts.targetOverride !== null ? Math.round(opts.targetOverride * 100) : Math.round(guideline.expected * 100);
     const targetSource = opts.targetOverride !== null ? "manual" : "auto";
@@ -699,6 +752,7 @@ export function computePartyWealth(party, { options, includeItems = true } = {})
         level,
         levelSource,
         partySize,
+        xp,
         guideline,
         guidelineMode,
         expectedCopper,
