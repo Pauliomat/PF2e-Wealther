@@ -15,6 +15,7 @@ export const MODULE_ID = "pf2e-wealther";
 /** Setting keys (kept in one place so typos surface immediately). */
 export const SETTING = Object.freeze({
     autoExcludeCompanions: "autoExcludeCompanions",
+    attributeCompanionWealth: "attributeCompanionWealth",
     attributeUsedUpToMembers: "attributeUsedUpToMembers",
     countTemporaryItems: "countTemporaryItems",
     perItemExclusion: "perItemExclusion",
@@ -55,6 +56,7 @@ export const SETTING = Object.freeze({
 /** Defaults, also used as a fallback before settings are registered. */
 export const SETTING_DEFAULTS = Object.freeze({
     autoExcludeCompanions: true,
+    attributeCompanionWealth: true,
     attributeUsedUpToMembers: true,
     countTemporaryItems: false,
     perItemExclusion: true,
@@ -147,6 +149,7 @@ export function setting(key) {
  */
 const GM_ONLY_SETTINGS = new Set([
     SETTING.autoExcludeCompanions,
+    SETTING.attributeCompanionWealth,
     SETTING.attributeUsedUpToMembers,
     SETTING.countTemporaryItems,
     SETTING.perItemExclusion,
@@ -481,6 +484,13 @@ export function registerSettings() {
         hint: "WEALther.Settings.Module.AutoExcludeCompanions.Hint",
         type: Boolean,
         default: SETTING_DEFAULTS.autoExcludeCompanions,
+    });
+
+    register(SETTING.attributeCompanionWealth, {
+        name: "WEALther.Settings.Module.AttributeCompanionWealth.Name",
+        hint: "WEALther.Settings.Module.AttributeCompanionWealth.Hint",
+        type: Boolean,
+        default: SETTING_DEFAULTS.attributeCompanionWealth,
     });
 
     register(SETTING.attributeUsedUpToMembers, {

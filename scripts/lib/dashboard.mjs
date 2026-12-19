@@ -1325,6 +1325,10 @@ export function buildDashboard(party, context = {}) {
         });
         for (const actor of data.excludedMembers) {
             const wealth = data.wealthByUuid?.get(actor.uuid) ?? computeActorWealth(actor);
+            const companionMasterUuid = data.companionMasters?.get(actor.uuid) ?? null;
+            const companionMaster = companionMasterUuid
+                ? data.members.find((member) => member.actor.uuid === companionMasterUuid)
+                : null;
             wrapper.appendChild(
                 buildMemberRow(
                     {
@@ -1333,6 +1337,8 @@ export function buildDashboard(party, context = {}) {
                         copper: wealth.totalCopper,
                         usedUpCopper: getTrackedConsumedCopper(actor),
                         comparisonCopper: wealth.totalCopper,
+                        companionMasterUuid,
+                        companionMasterName: companionMaster?.actor.name ?? null,
                         level: actor.system?.details?.level?.value ?? 0,
                         share: 0,
                         deviationT: 0,
@@ -1365,6 +1371,11 @@ export function buildDashboard(party, context = {}) {
             copper,
             usedUpCopper = 0,
             comparisonCopper,
+            companionCopper = 0,
+            companionByCategory = null,
+            companions = [],
+            companionMasterUuid = null,
+            companionMasterName = null,
             level,
             share,
             deviationT,
@@ -1390,11 +1401,41 @@ export function buildDashboard(party, context = {}) {
         row.appendChild(img);
 
         const typeKey = actor.type === "npc" ? "Members.TypeNPC" : "Members.TypePC";
+        const companionReason = ["familiar", "pet", "eidolon", "minion"].includes(exclusionReason);
+        const canAssignMaster =
+            isGM && excluded && automaticExclusion && companionReason && setting(SETTING.attributeCompanionWealth);
+        const masterOptions = canAssignMaster
+            ? [
+                  `<option value="">${escapeHtml(L("Members.NoMaster"))}</option>`,
+                  ...(data.members ?? []).map(
+                      (member) =>
+                          `<option value="${escapeHtml(member.actor.uuid)}"${
+                              companionMasterUuid === member.actor.uuid ? " selected" : ""
+                          }>${escapeHtml(member.actor.name)}</option>`,
+                  ),
+              ].join("")
+            : "";
+        const companionChip =
+            companionCopper > 0
+                ? `<span class="wealther-chip wealther-chip-muted" title="${escapeHtml(
+                      F("Members.CompanionWealthHint", { names: companions.join(", ") }),
+                  )}">${escapeHtml(
+                      F("Members.CompanionWealthChip", { value: formatCopperAsGp(companionCopper) }),
+                  )}</span>`
+                : "";
+        const attributedChip = companionMasterName
+            ? `<span class="wealther-chip wealther-chip-muted" title="${escapeHtml(
+                  L("Members.AttributedHint"),
+              )}">${escapeHtml(F("Members.AttributedTo", { name: companionMasterName }))}</span>`
+            : "";
+
         const identity = el("span", "wealther-member-identity");
         identity.innerHTML = `
             <button type="button" class="wealther-member-name" data-actor-uuid="${escapeHtml(actor.uuid)}"
                 title="${escapeHtml(L("Members.OpenActor"))}">${escapeHtml(actor.name)}</button>
             <span class="wealther-chip">${escapeHtml(L(typeKey))}</span>
+            ${companionChip}
+            ${attributedChip}
             ${
                 usedUpCopper > 0 && setting(SETTING.attributeUsedUpToMembers)
                     ? `<span class="wealther-chip wealther-chip-muted" title="${escapeHtml(
@@ -1407,6 +1448,13 @@ export function buildDashboard(party, context = {}) {
                     ? `<span class="wealther-chip wealther-chip-muted" title="${escapeHtml(
                           automaticExclusion ? L("Members.AutoExcludedHint") : L("Members.ManualExcludedHint"),
                       )}">${escapeHtml(exclusionReasonLabel(exclusionReason))}</span>`
+                    : ""
+            }
+            ${
+                canAssignMaster
+                    ? `<select class="wealther-companion-master" data-companion-master
+                          data-companion-uuid="${escapeHtml(actor.uuid)}"
+                          title="${escapeHtml(L("Members.MasterHint"))}">${masterOptions}</select>`
                     : ""
             }`;
         row.appendChild(identity);
@@ -1425,6 +1473,9 @@ export function buildDashboard(party, context = {}) {
             wealthSpan.title = [
                 `${formatCopperAsGp(shownCopper)} (${(share * 100).toFixed(1)}%)`,
                 shownCopper !== copper ? `${L("Members.Tooltip.Current")}: ${formatCopperAsGp(copper)}` : "",
+                companionCopper > 0
+                    ? `${L("Members.Tooltip.Companions")}: ${formatCopperAsGp(companionCopper)} (${companions.join(", ")})`
+                    : "",
                 showUsedUp ? `${L("Members.Tooltip.UsedUp")}: ${formatCopperAsGp(usedUpCopper)}` : "",
                 `${L("Members.Tooltip.Average")}: ${formatCopperAsGp(data.meanMemberCopper)}`,
                 `${delta >= 0 ? "+" : "-"}${formatCopperAsGp(Math.abs(delta))} ${L("Members.Tooltip.VsAverage")}`,
@@ -1442,7 +1493,9 @@ export function buildDashboard(party, context = {}) {
         const dist = el("span", "wealther-member-dist");
         const segments = WEALTH_CATEGORIES.map((key) => ({
             label: categoryLabel(key),
-            value: wealth.byCategory[key].copper,
+            value:
+                (wealth.byCategory[key]?.copper ?? 0) +
+                (companionByCategory?.[key]?.copper ?? 0),
             color: categoryColor(key),
         })).filter((segment) => segment.value > 0);
         if (usedUpCopper > 0 && shownCopper > copper) {
@@ -2687,12 +2740,29 @@ export function buildDashboard(party, context = {}) {
         // which would re-render the DOM and reset the checkbox mid-update.
         if (
             target.matches(
-                "[data-show-coins], [data-show-used-up], [data-item-exclude], [data-member-include], [data-history-date]",
+                "[data-show-coins], [data-show-used-up], [data-item-exclude], [data-member-include], [data-history-date], [data-companion-master]",
             )
         ) {
             event.stopPropagation();
         }
 
+        if (target.matches("[data-companion-master]")) {
+            const companion = fromUuidSync(target.dataset.companionUuid ?? "");
+            if (!companion) return;
+            const value = target.value;
+            Promise.resolve()
+                .then(() =>
+                    value
+                        ? companion.setFlag(FLAG_SCOPE, "companionMaster", value)
+                        : companion.unsetFlag(FLAG_SCOPE, "companionMaster"),
+                )
+                .then(() => render())
+                .catch((error) => {
+                    console.error("Wealther | Failed to set the companion master", error);
+                    ui.notifications?.error(L("Settings.SaveError"));
+                });
+            return;
+        }
         if (target.matches("[data-history-date]")) {
             const timestamp = Number(target.dataset.historyDate);
             const nextTimestamp = new Date(target.value).getTime();

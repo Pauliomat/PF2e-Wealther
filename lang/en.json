@@ -138,12 +138,19 @@
       "Expected": "Expected per member",
       "UsedUpChip": "{value} used",
       "UsedUpHint": "Tracked consumables already used by this member.",
+      "CompanionWealthChip": "+{value} companions",
+      "CompanionWealthHint": "Wealth from companions: {names}",
+      "AttributedTo": "→ {name}",
+      "AttributedHint": "This companion's wealth is attributed to its master.",
+      "NoMaster": "No master",
+      "MasterHint": "Choose which member receives this companion's wealth.",
       "Tooltip": {
         "Average": "Party average",
         "VsAverage": "vs. party average",
         "Rank": "Rank {rank} of {total}",
         "UsedUp": "Used up",
         "Effective": "Effective wealth",
+        "Companions": "Companions",
         "AverageHeader": "Average member wealth: {value}",
         "GuidelineHeader": "Expected wealth per member: {value}",
         "GuidelineCell": "Guideline per member: {member} (party: {party})"
@@ -347,6 +354,10 @@
         "AttributeUsedUpToMembers": {
           "Name": "Attribute used-up wealth to members",
           "Hint": "(GM only) Add each member's tracked consumed wealth to their individual wealth, share and guideline comparison, and show it on their Members row. On by default."
+        },
+        "AttributeCompanionWealth": {
+          "Name": "Attribute companion wealth",
+          "Hint": "(GM only) Attribute the wealth of excluded familiars, pets, eidolons and other companions to their master. On by default."
         },
         "AutoExcludeCompanions": {
           "Name": "Auto-exclude companions",

@@ -138,12 +138,19 @@
       "Expected": "Erwartet pro Mitglied",
       "UsedUpChip": "{value} verbraucht",
       "UsedUpHint": "Bereits verbrauchte Verbrauchsgüter dieses Mitglieds.",
+      "CompanionWealthChip": "+{value} Gefährten",
+      "CompanionWealthHint": "Vermögen von Gefährten: {names}",
+      "AttributedTo": "→ {name}",
+      "AttributedHint": "Das Vermögen dieses Gefährten wird seinem Meister zugeordnet.",
+      "NoMaster": "Kein Meister",
+      "MasterHint": "Wähle, welches Mitglied das Vermögen dieses Gefährten erhält.",
       "Tooltip": {
         "Average": "Gruppendurchschnitt",
         "VsAverage": "vs. Gruppendurchschnitt",
         "Rank": "Rang {rank} von {total}",
         "UsedUp": "Verbraucht",
         "Effective": "Effektives Vermögen",
+        "Companions": "Gefährten",
         "AverageHeader": "Durchschnittliches Mitgliedsvermögen: {value}",
         "GuidelineHeader": "Erwartetes Vermögen pro Mitglied: {value}",
         "GuidelineCell": "Richtwert pro Mitglied: {member} (Gruppe: {party})"
@@ -347,6 +354,10 @@
         "AttributeUsedUpToMembers": {
           "Name": "Verbrauchtes Vermögen Mitgliedern zuordnen",
           "Hint": "(Nur SL) Addiere das erfasste verbrauchte Vermögen jedes Mitglieds zu dessen individuellem Vermögen, Anteil und Richtwertvergleich und zeige es in der Mitgliederzeile. Standardmäßig an."
+        },
+        "AttributeCompanionWealth": {
+          "Name": "Gefährtenvermögen zuordnen",
+          "Hint": "(Nur SL) Das Vermögen ausgeschlossener Vertrauter, Tiere, Eidolons und anderer Gefährten dem zugehörigen Gruppenmitglied zuordnen. Standardmäßig an."
         },
         "AutoExcludeCompanions": {
           "Name": "Gefährten automatisch ausschließen",

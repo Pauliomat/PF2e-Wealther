@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.21.0
+
+- Added a GM-only “Attribute companion wealth” setting (on by default): excluded familiars, pets, eidolons and other companions contribute their wealth to their master and the party total.
+- Masters are resolved from PF2e's familiar link, a manual `companionMaster` flag, or an unambiguous ownership match; the Members tab offers a master selector for excluded companions.
+
 ## 2.20.0
 
 - Added a German localization (`lang/de.json`), registered in the manifest. History interval labels and currency units are localized too.

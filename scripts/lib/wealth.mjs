@@ -29,6 +29,7 @@ export const DEFAULT_OPTIONS = Object.freeze({
     usedUpWealth: 0, // number (gp) — wealth the party has already consumed/sold
     usedUpCountsTowardGuideline: true, // add used-up wealth when comparing to the guideline
     attributeUsedUpToMembers: true, // show each member's consumed wealth on their row
+    attributeCompanionWealth: true, // add companion wealth to their master
 });
 
 /**
@@ -156,6 +157,38 @@ export function memberInclusion(actor, options) {
     if (companion) return { included: false, reason: companion, automatic: true };
     if (options.excludedMembers?.has(actor.uuid)) return { included: false, reason: "manual", automatic: false };
     return { included: true, reason: null, automatic: false };
+}
+
+/**
+ * Find the party member a companion belongs to: an explicit
+ * `companionMaster` flag first, then PF2e's native familiar master, then an
+ * ownership heuristic (one unambiguous owning character).
+ * @param {ActorPF2e} actor
+ * @param {Array<{ actor: ActorPF2e }>} members Included party members
+ * @returns {object|null}
+ */
+function resolveCompanionMaster(actor, members) {
+    const byUuid = new Map(members.map((entry) => [entry.actor.uuid, entry]));
+    const manual = actor.flags?.[FLAG_SCOPE]?.companionMaster;
+    if (typeof manual === "string" && byUuid.has(manual)) return byUuid.get(manual);
+
+    const native = actor.master;
+    if (native?.uuid && byUuid.has(native.uuid)) return byUuid.get(native.uuid);
+
+    const ownerLevel = globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3;
+    const ownerIds = Object.entries(actor.ownership ?? {})
+        .filter(([, level]) => Number(level) >= ownerLevel)
+        .map(([id]) => id);
+    if (ownerIds.length === 0) return null;
+
+    const users = [...(game.users ?? [])].filter((user) => ownerIds.includes(user.id));
+    const owned = members.filter(
+        (entry) =>
+            entry.actor !== actor &&
+            users.some((user) => entry.actor.testUserPermission?.(user, "OWNER")),
+    );
+    const characters = owned.filter((entry) => entry.actor.type === "character");
+    return characters.length === 1 ? characters[0] : owned.length === 1 ? owned[0] : null;
 }
 
 /**
@@ -325,6 +358,7 @@ export function getWealtherOptions(party) {
         usedUpWealth: Math.max(0, Number(setting(SETTING.usedUpWealth)) || 0) / unitsPerGp,
         usedUpCountsTowardGuideline: setting(SETTING.usedUpCountsTowardGuideline) === true,
         autoExcludeCompanions: setting(SETTING.autoExcludeCompanions),
+        attributeCompanionWealth: setting(SETTING.attributeCompanionWealth) === true,
         attributeUsedUpToMembers: setting(SETTING.attributeUsedUpToMembers) === true,
     };
 }
@@ -348,6 +382,7 @@ export function computePartyWealth(party, { options, includeItems = true } = {})
 
     const members = [];
     const excludedMembers = [];
+    const allEntries = [];
     /** @type {Map<string, string>} uuid -> exclusion reason */
     const exclusionReasons = new Map();
     /** @type {Map<string, ReturnType<typeof computeActorWealth>>} computed once per member */
@@ -373,12 +408,71 @@ export function computePartyWealth(party, { options, includeItems = true } = {})
             share: 0,
             deviationT: 0,
         };
+        allEntries.push(entry);
         if (entry.excluded) {
             excludedMembers.push(actor);
             if (inclusion.automatic && inclusion.reason) exclusionReasons.set(actor.uuid, inclusion.reason);
         } else {
             members.push(entry);
         }
+    }
+
+    // Attribute excluded companion wealth to their master.
+    /** @type {Map<string, string>} companion uuid -> master uuid */
+    const companionMasters = new Map();
+    /** @type {Map<string, object>} master uuid -> combined companion wealth */
+    const companionAttributions = new Map();
+    if (opts.attributeCompanionWealth) {
+        for (const entry of allEntries) {
+            if (!entry.excluded || !entry.automaticExclusion) continue;
+            if (!companionExclusionReason(entry.actor)) continue;
+            const master = resolveCompanionMaster(entry.actor, members);
+            if (!master) continue;
+
+            companionMasters.set(entry.actor.uuid, master.actor.uuid);
+            entry.attributedTo = master.actor.uuid;
+            const aggregate = companionAttributions.get(master.actor.uuid) ?? {
+                copper: 0,
+                currency: 0,
+                itemCount: 0,
+                count: 0,
+                names: [],
+                byCategory: Object.fromEntries(
+                    WEALTH_CATEGORIES.map((key) => [key, { copper: 0, count: 0 }]),
+                ),
+                consumableSubcategories: {},
+                items: [],
+            };
+            const wealth = entry.wealth;
+            aggregate.copper += wealth.totalCopper;
+            aggregate.currency += wealth.currencyCopper;
+            aggregate.itemCount += wealth.itemCount;
+            aggregate.count += 1;
+            aggregate.names.push(entry.actor.name);
+            for (const [category, value] of Object.entries(wealth.byCategory)) {
+                aggregate.byCategory[category].copper += value.copper;
+                aggregate.byCategory[category].count += value.count;
+            }
+            for (const [subcategory, value] of Object.entries(wealth.consumableSubcategories)) {
+                aggregate.consumableSubcategories[subcategory] ??= { copper: 0, count: 0 };
+                aggregate.consumableSubcategories[subcategory].copper += value.copper;
+                aggregate.consumableSubcategories[subcategory].count += value.count;
+            }
+            for (const item of wealth.items) {
+                item.owner = entry.actor.name;
+                item.ownerUuid = entry.actor.uuid;
+                item.ownerType = entry.actor.type;
+                item.viaCompanion = entry.actor.name;
+                aggregate.items.push(item);
+            }
+            companionAttributions.set(master.actor.uuid, aggregate);
+        }
+    }
+    for (const member of members) {
+        const aggregate = companionAttributions.get(member.actor.uuid);
+        member.companionCopper = aggregate?.copper ?? 0;
+        member.companionByCategory = aggregate?.byCategory ?? null;
+        member.companions = aggregate?.names ?? [];
     }
 
     // Party stash (the party actor's own inventory), if included
@@ -420,6 +514,23 @@ export function computePartyWealth(party, { options, includeItems = true } = {})
         absorb(member.wealth, member.actor.name, member.actor.uuid, member.actor.type);
     }
     if (stash) absorb(stash, party.name, party.uuid, "party");
+
+    // Companion wealth attributed to a master still belongs to the party total.
+    for (const aggregate of companionAttributions.values()) {
+        totalCopper += aggregate.copper;
+        currencyCopper += aggregate.currency;
+        partyItemCount += aggregate.itemCount;
+        for (const [category, value] of Object.entries(aggregate.byCategory)) {
+            byCategory[category].copper += value.copper;
+            byCategory[category].count += value.count;
+        }
+        for (const [subcategory, value] of Object.entries(aggregate.consumableSubcategories)) {
+            consumableSubcategories[subcategory] ??= { copper: 0, count: 0 };
+            consumableSubcategories[subcategory].copper += value.copper;
+            consumableSubcategories[subcategory].count += value.count;
+        }
+        items.push(...aggregate.items);
+    }
 
     // Used-up wealth: a manual GM figure plus the value of consumables that
     // were actually consumed (temporary/alchemist items are not tracked).
@@ -504,14 +615,16 @@ export function computePartyWealth(party, { options, includeItems = true } = {})
     // Shares and per-member deviations. The average is over members only -
     // the party stash is not a member.
     const partySize = members.length;
-    const memberWealthTotal = members.reduce(
-        (sum, member) => sum + (member.comparisonCopper ?? member.copper),
-        0,
-    );
+    for (const member of members) {
+        const attributedUsedUp =
+            countUsedUp && opts.attributeUsedUpToMembers ? member.usedUpCopper : 0;
+        member.effectiveCopper =
+            member.copper + (member.companionCopper ?? 0) + attributedUsedUp;
+        member.comparisonCopper = member.effectiveCopper;
+    }
+    const memberWealthTotal = members.reduce((sum, member) => sum + member.effectiveCopper, 0);
     const meanMemberCopper = partySize > 0 ? memberWealthTotal / partySize : 0;
     for (const member of members) {
-        const attributed = countUsedUp && opts.attributeUsedUpToMembers ? member.usedUpCopper : 0;
-        member.effectiveCopper = member.copper + attributed;
         member.share = totalCopper > 0 ? member.effectiveCopper / totalCopper : 0;
     }
 
@@ -567,6 +680,7 @@ export function computePartyWealth(party, { options, includeItems = true } = {})
         members,
         excludedMembers,
         exclusionReasons,
+        companionMasters,
         wealthByUuid,
         stash,
         totalCopper,

@@ -115,7 +115,7 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Wealth ranking of every party member, richest first.
 - Diverging color coding (red = below, green = on target, blue = above) relative to the party average or expected wealth per member.
 - Per-member wealth distribution bar, share of party wealth, color-coded difference to the party average and difference to the expected wealth per member.
-- Companion handling: familiars, pets and Companion Compendia eidolons are excluded automatically.
+- Companion handling: familiars, pets and Companion Compendia eidolons are excluded automatically; their wealth can be attributed to their master (setting on by default), with a manual master selector in the Members tab.
 - GM can include/exclude any member with a Count checkbox; manual inclusion overrides automatic exclusion.
 - Exclusion reasons are shown (familiar, eidolon, manual, …).
 
