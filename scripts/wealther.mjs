@@ -16,7 +16,11 @@ import {
     registerSettings,
 } from "./lib/settings.mjs";
 import { onRenderItemSheet, registerRuneCopyRuleElement } from "./lib/rune-sharing.mjs";
-import { registerConsumableTracking, resetTrackedConsumedWealth } from "./lib/consumable-tracking.mjs";
+import {
+    onRenderChatMessage,
+    registerConsumableTracking,
+    resetTrackedConsumedWealth,
+} from "./lib/consumable-tracking.mjs";
 import { onRenderItemFocus } from "./lib/item-focus.mjs";
 import { startHistoryAutoSnapshots } from "./lib/history.mjs";
 import {
@@ -110,7 +114,7 @@ Hooks.once("init", () => {
 
     /** @type {object} Public module API */
     const api = {
-        version: "2.21.0",
+        version: "2.23.0",
         apps: wealtherApps,
 
         /**
@@ -186,6 +190,7 @@ Hooks.on("renderActorSheet", onRenderPartyStash);
 Hooks.on("renderActorSheet", onRenderItemFocus);
 Hooks.on("closeActorSheet", onClosePartyStash);
 Hooks.on("renderItemSheet", onRenderItemSheet);
+Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 Hooks.on("renderSettingsConfig", onRenderSettingsConfig);
 // ApplicationV2 fallback for Foundry versions that only fire the generic hook.
 Hooks.on("renderApplicationV2", (app, element) => {

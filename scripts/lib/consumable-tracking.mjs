@@ -13,7 +13,7 @@
  */
 
 import { MODULE_ID, setting, SETTING } from "./settings.mjs";
-import { formatCopperAsGp } from "./constants.mjs";
+import { escapeHtml, formatCopperAsGp } from "./constants.mjs";
 
 /** Same flag scope as the rest of the module. */
 const FLAG_SCOPE = MODULE_ID;
@@ -187,7 +187,7 @@ export function registerConsumableTracking() {
             const total = Math.min(MAX_TRACKED_COPPER, getTrackedConsumedCopper(actor) + added);
             const limit = consumedLogLimit();
             const log = getConsumedLog(actor);
-            log.push({
+            const entry = {
                 id:
                     globalThis.foundry?.utils?.randomID?.() ??
                     `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
@@ -195,7 +195,8 @@ export function registerConsumableTracking() {
                 name: this.name,
                 value: added,
                 type: this.type,
-            });
+            };
+            log.push(entry);
             const trimmedLog = log.slice(-limit);
             const discarded = Math.max(0, log.length - trimmedLog.length);
             await actor.update({
@@ -207,13 +208,20 @@ export function registerConsumableTracking() {
             if (setting(SETTING.notifyConsumableUse)) {
                 const gmIds = [...(game.users ?? [])].filter((user) => user.isGM).map((user) => user.id);
                 if (gmIds.length > 0) {
+                    const undoLabel = game.i18n.localize("WEALther.ConsumableUsed.Undo");
+                    const content = `${game.i18n.format("WEALther.ConsumableUsed.Chat", {
+                        actor: actor.name,
+                        item: this.name,
+                        value: formatCopperAsGp(added),
+                        total: formatCopperAsGp(total),
+                    })} <button type="button" class="wealther-undo-consumed"
+                        data-wealther-undo-consumed
+                        data-actor-uuid="${escapeHtml(actor.uuid)}"
+                        data-entry-id="${escapeHtml(entry.id)}"
+                        title="${escapeHtml(game.i18n.localize("WEALther.ConsumableUsed.UndoHint"))}">
+                        ${escapeHtml(undoLabel)}</button>`;
                     await ChatMessage.create({
-                        content: game.i18n.format("WEALther.ConsumableUsed.Chat", {
-                            actor: actor.name,
-                            item: this.name,
-                            value: formatCopperAsGp(added),
-                            total: formatCopperAsGp(total),
-                        }),
+                        content,
                         whisper: gmIds,
                         speaker: ChatMessage.getSpeaker({ actor }),
                     });
@@ -228,6 +236,58 @@ export function registerConsumableTracking() {
 
     Object.defineProperty(prototype, WRAPPED, { value: true, configurable: false });
     registered = true;
+}
+
+/**
+ * Undo one logged consumption, subtracting its value from the actor total.
+ * @param {ActorPF2e} actor
+ * @param {string} entryId
+ * @returns {Promise<boolean>} False if the entry no longer exists
+ */
+export async function undoConsumedEntry(actor, entryId) {
+    const log = getConsumedLog(actor);
+    const entry = log.find((item) => item.id === entryId);
+    if (!entry) return false;
+    const nextLog = log.filter((item) => item.id !== entryId);
+    const total = Math.max(0, getTrackedConsumedCopper(actor) - entry.value);
+    await actor.update({
+        [`flags.${FLAG_SCOPE}.consumedWealth`]: total,
+        [`flags.${FLAG_SCOPE}.${LOG_FLAG}`]: nextLog,
+    });
+    return true;
+}
+
+/**
+ * `renderChatMessageHTML` hook: wire the undo button in consumption messages.
+ * @param {ChatMessage} _message
+ * @param {HTMLElement|{ 0: HTMLElement }} html
+ */
+export function onRenderChatMessage(_message, html) {
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    if (!(root instanceof HTMLElement)) return;
+    for (const button of root.querySelectorAll("[data-wealther-undo-consumed]")) {
+        if (button.dataset.wealtherBound) continue;
+        button.dataset.wealtherBound = "true";
+        button.addEventListener("click", async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!game.user?.isGM || button.disabled) return;
+            const actor = fromUuidSync(button.dataset.actorUuid ?? "");
+            if (!actor) return;
+            button.disabled = true;
+            try {
+                const undone = await undoConsumedEntry(actor, button.dataset.entryId ?? "");
+                button.textContent = game.i18n.localize(
+                    undone
+                        ? "WEALther.ConsumableUsed.Undone"
+                        : "WEALther.ConsumableUsed.AlreadyRemoved",
+                );
+            } catch (error) {
+                console.error("Wealther | Failed to undo a consumed item", error);
+                button.disabled = false;
+            }
+        });
+    }
 }
 
 /**

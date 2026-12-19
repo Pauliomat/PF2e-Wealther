@@ -526,7 +526,11 @@
       "Hint": "<code>WealtherRuneCopy</code> kopiert Potenz/Striking auf Waffen und Potenz/Resilient auf Rüstungen; optional begrenzt <code>\"properties\":[\"potency\",\"striking\"]</code> dies. <code>{item|id}</code> wird zum Gegenstand aufgelöst, der die Regel trägt."
     },
     "ConsumableUsed": {
-      "Chat": "{actor} hat {item} im Wert von {value} verbraucht. Das verbrauchte Vermögen beträgt jetzt {total}."
+      "Chat": "{actor} hat {item} im Wert von {value} verbraucht. Das verbrauchte Vermögen beträgt jetzt {total}.",
+      "Undo": "Rückgängig",
+      "UndoHint": "Diesen Gegenstand aus dem verbrauchten Vermögen entfernen",
+      "Undone": "Entfernt",
+      "AlreadyRemoved": "Bereits entfernt"
     },
     "ConsumedLog": {
       "Full": "Das Verbrauchsprotokoll von {actor} ist voll (Limit: {limit}); {discarded} alte Einträge wurden verworfen. Das Standardlimit ist 50 und kann in den Wealther-Moduleinstellungen geändert werden."

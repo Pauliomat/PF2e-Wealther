@@ -1845,6 +1845,17 @@ body.wealther-col-resizing {
     background: rgba(128, 128, 128, 0.25);
 }
 
+.wealther-undo-consumed {
+    margin-left: 0.35rem;
+    padding: 0 0.4rem;
+    font-size: 0.8em;
+}
+
+.wealther-undo-consumed:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
 /* ---------------------------------------------------------------------------
    Item sheet: rune-sharing GM note
    --------------------------------------------------------------------------- */

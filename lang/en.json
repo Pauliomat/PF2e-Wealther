@@ -526,7 +526,11 @@
       "Hint": "<code>WealtherRuneCopy</code> copies potency/striking to weapons and potency/resilient to armor; optional <code>\"properties\":[\"potency\",\"striking\"]</code> limits it. <code>{item|id}</code> resolves to the item carrying the rule."
     },
     "ConsumableUsed": {
-      "Chat": "{actor} consumed {item} worth {value}. Used Up Wealth is now {total}."
+      "Chat": "{actor} consumed {item} worth {value}. Used Up Wealth is now {total}.",
+      "Undo": "Undo",
+      "UndoHint": "Remove this item from used-up wealth",
+      "Undone": "Removed",
+      "AlreadyRemoved": "Already removed"
     },
     "ConsumedLog": {
       "Full": "The consumable log for {actor} is full (limit: {limit}); {discarded} old entry/entries were discarded. The default limit is 50 and can be changed in the Wealther module settings."

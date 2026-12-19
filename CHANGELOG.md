@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.23.0
+
+- Added an Undo button to the GM whisper that reports a consumed item; it removes that entry from Used Up Wealth as if it was never added.
+
+## 2.22.0
+
+- Removed the remaining-budget element from the Overview (the Difference headline already shows the amount).
+- Added support for SF2e, thanks to [Outriders PR](https://github.com/Pauliomat/PF2e-Wealther/pull/1).
+
 ## 2.21.0
 
 - Added a GM-only “Attribute companion wealth” setting (on by default): excluded familiars, pets, eidolons and other companions contribute their wealth to their master and the party total.

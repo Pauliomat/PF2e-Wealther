@@ -435,18 +435,10 @@ export function buildDashboard(party, context = {}) {
         const guidelineInfo = headline.querySelector("[data-guideline-info]");
         if (guidelineInfo) root._formulaCleanup = attachFormulaTooltip(guidelineInfo, data);
 
-        // Remaining budget / on-guideline line. The "over guideline by" line
-        // is intentionally not shown; the Difference headline already covers it.
-        if (showGuideline && difference <= 100) {
-            const budgetLine = el("p", "wealther-budget-line");
-            if (Math.abs(difference) <= 100) {
-                budgetLine.textContent = L("Overview.OnGuideline");
-            } else {
-                budgetLine.innerHTML = `${escapeHtml(L("Overview.RemainingBudget"))}: <strong>${escapeHtml(
-                    formatCopperAsGp(-difference),
-                )}</strong>`;
-            }
-            wrapper.appendChild(budgetLine);
+        // On-guideline note. The remaining-budget and over-guideline lines are
+        // intentionally not shown; the Difference headline already covers them.
+        if (showGuideline && Math.abs(difference) <= 100) {
+            wrapper.appendChild(el("p", "wealther-budget-line", escapeHtml(L("Overview.OnGuideline"))));
         }
 
         // Statistics: a muted meta group plus the wealth facts.
