@@ -285,7 +285,8 @@
         "history": "Vermögensverlauf",
         "items": "Gegenstände & Verkauf",
         "display": "Anzeige & Oberfläche",
-        "runes": "Runenweitergabe"
+        "runes": "Runenweitergabe",
+        "misc": "Sonstiges"
       },
       "Level": {
         "Label": "Schatzstufe",

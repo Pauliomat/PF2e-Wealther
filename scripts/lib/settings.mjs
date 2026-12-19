@@ -449,7 +449,7 @@ class ResetSettingsApp extends foundry.applications.api.ApplicationV2 {
  * Logical groups for Foundry's native settings page, in display order.
  * Settings inside a group are sorted alphabetically by key.
  */
-const SETTING_GROUPS = Object.freeze({
+const SETTING_GROUPS_BASE = {
     wealth: [
         "attributeCompanionWealth",
         "attributeUsedUpToMembers",
@@ -476,6 +476,7 @@ const SETTING_GROUPS = Object.freeze({
     history: [
         "historyAutoInterval",
         "historyAutoSnapshot",
+        "historyCompress",
         "historyKeepBaseline",
         "historyMaxEntries",
         "historyXAxisMode",
@@ -495,6 +496,12 @@ const SETTING_GROUPS = Object.freeze({
         "sortableItemHeaders",
     ],
     runes: ["runeCopyRuleElement", "runeSharingNotes"],
+};
+// Anything not assigned above lands in the final Misc group.
+const GROUPED_SETTING_KEYS = new Set(Object.values(SETTING_GROUPS_BASE).flat());
+const SETTING_GROUPS = Object.freeze({
+    ...SETTING_GROUPS_BASE,
+    misc: Object.values(SETTING).filter((key) => !GROUPED_SETTING_KEYS.has(key)),
 });
 /** Guideline boost choices from ×1 to ×2 in 0.1 steps, sorted, plus ×2.5. */
 const GUIDELINE_BOOST_CHOICES = (() => {
@@ -520,7 +527,10 @@ export function registerSettings() {
         pending.push({
             key,
             data,
-            group: SETTING_GROUP_INDEX.get(key) ?? SETTING_GROUP_ORDER.length,
+            group:
+                SETTING_GROUP_INDEX.get(key) ??
+                SETTING_GROUP_INDEX.get("misc") ??
+                SETTING_GROUP_ORDER.length,
         });
     };
 

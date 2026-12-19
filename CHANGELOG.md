@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.23.1
+
+- Added a final Misc settings group for any ungrouped setting, and moved history compression into Wealth History.
+
 ## 2.23.0
 
 - **XP support:** optional XP-adjusted party guideline in the Overview (headline, gauge marker, hover), XP-adjusted member expectation in the Members tab, XP x-axis in History, and continuous party/member XP guideline lines with legend toggles. XP displays are driven by the History tab x-axis mode (Date / Session-aware / XP).

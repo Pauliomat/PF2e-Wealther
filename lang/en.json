@@ -285,7 +285,8 @@
         "history": "Wealth History",
         "items": "Items & Selling",
         "display": "Display & Interface",
-        "runes": "Rune Sharing"
+        "runes": "Rune Sharing",
+        "misc": "Misc"
       },
       "Level": {
         "Label": "Treasure level",
