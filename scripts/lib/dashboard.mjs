@@ -31,10 +31,13 @@ import {
 import { budgetGauge, donutChart, lineChart, stackedBar } from "./charts.mjs";
 import {
     addSnapshot,
+    buildSessions,
     clearHistory,
     historyLimit,
+    historyOptions,
     readHistory,
     removeSnapshot,
+    rewriteHistory,
     snapshotFromData,
     updateBaseline,
     updateSnapshotTimestamp,
@@ -54,7 +57,13 @@ import {
     FLAG_SCOPE,
     getWealtherOptions,
 } from "./wealth.mjs";
-import { requestSettingHighlight, setting, SETTING } from "./settings.mjs";
+import {
+    confirmHistoryCompression,
+    MODULE_ID,
+    requestSettingHighlight,
+    setting,
+    SETTING,
+} from "./settings.mjs";
 
 /** Fallback maximum number of rows shown in the item ranking table. */
 const MAX_RANKED_ITEMS = 30;
@@ -138,7 +147,9 @@ export function buildDashboard(party, context = {}) {
         sortKey: typeof initial.sortKey === "string" ? initial.sortKey : "share",
         sortDir: initial.sortDir === "asc" ? "asc" : "desc",
         page: Math.max(1, Number(initial.page) || 1),
-        legendSort: ["share", "alpha", "length"].includes(initial.legendSort) ? initial.legendSort : "share",
+        legendSort: ["share", "alpha", "length", "width"].includes(initial.legendSort)
+            ? initial.legendSort
+            : "share",
         legendSortDir:
             initial.legendSortDir === "asc" || initial.legendSortDir === "desc"
                 ? initial.legendSortDir
@@ -377,7 +388,7 @@ export function buildDashboard(party, context = {}) {
         const showGuideline = isGM || !setting(SETTING.hideGuidelineFromPlayers);
         const showXp =
             showGuideline &&
-            setting(SETTING.showXpGuideline) &&
+            setting(SETTING.historyXAxisMode) === "xp" &&
             data.xp?.tracked === true &&
             Number.isFinite(data.xp.expectedCopper);
 
@@ -462,23 +473,36 @@ export function buildDashboard(party, context = {}) {
 
         if (showXp) {
             const xpDelta = data.totalCopper - data.xp.expectedCopper;
-            const xpLine = el("p", "wealther-budget-line wealther-xp-line");
-            xpLine.innerHTML = `${escapeHtml(L("Overview.XpExpected"))}: <strong>${escapeHtml(
-                formatCopperAsGp(data.xp.expectedCopper),
-            )}</strong> <span class="wealther-muted">(${escapeHtml(
-                F("Overview.XpProgress", {
-                    percent: Math.round(data.xp.percent * 100),
-                    level: data.xp.fractionalLevel.toFixed(1),
+            const xpItem = el("div", "wealther-headline-item wealther-xp-headline");
+            xpItem.innerHTML = `
+                <span class="wealther-headline-label">${escapeHtml(L("Overview.XpExpected"))}</span>
+                <span class="wealther-headline-value" style="color: ${divergingColor(
+                    ratioToT(data.xp.expectedCopper > 0 ? data.totalCopper / data.xp.expectedCopper : 1),
+                )}">
+                    ${escapeHtml(formatCopperAsGp(data.xp.expectedCopper))}
+                    <small>${escapeHtml(
+                        F("Overview.XpProgress", {
+                            percent: Math.round(data.xp.percent * 100),
+                            level: data.xp.fractionalLevel.toFixed(1),
+                        }),
+                    )}</small>
+                </span>`;
+            xpItem.title = [
+                F("Overview.XpHint", {
+                    value: Math.round(data.xp.value),
+                    max: Math.round(data.xp.max),
                 }),
-            )})</span> <span style="color: ${divergingColor(
-                ratioToT(data.xp.expectedCopper > 0 ? data.totalCopper / data.xp.expectedCopper : 1),
-            )}">${xpDelta >= 0 ? "+" : "-"}${escapeHtml(formatCopperAsGp(Math.abs(xpDelta)))}</span>`;
-            xpLine.title = F("Overview.XpHint", {
-                value: Math.round(data.xp.value),
-                max: Math.round(data.xp.max),
-                spread: data.xp.spread.toFixed(2),
-            });
-            wrapper.appendChild(xpLine);
+                data.xp.spread > 0.001
+                    ? F("Overview.XpHintSpread", { spread: data.xp.spread.toFixed(2) })
+                    : "",
+                `${L("Overview.Difference")}: ${xpDelta >= 0 ? "+" : "-"}${formatCopperAsGp(
+                    Math.abs(xpDelta),
+                )}`,
+            ]
+                .filter(Boolean)
+                .join("\n");
+            // Directly right of the status chip.
+            headline.appendChild(xpItem);
         }
 
         // Statistics: a muted meta group plus the wealth facts.
@@ -517,6 +541,15 @@ export function buildDashboard(party, context = {}) {
                       L("Overview.Stats.ExpectedPerMember"),
                       formatCopperAsGp(data.expectedPerMemberCopper),
                       L("Overview.Stats.ExpectedHint"),
+                      showXp
+                          ? {
+                                label: L("Overview.Stats.ExpectedAtXp"),
+                                value: formatCopperAsGp(
+                                    data.xp.expectedCopper / Math.max(1, data.partySize),
+                                ),
+                                hint: L("Overview.Stats.ExpectedAtXpHint"),
+                            }
+                          : null,
                   )
                 : fact(
                       L("Overview.Stats.AveragePerMember"),
@@ -1034,7 +1067,7 @@ export function buildDashboard(party, context = {}) {
      * Two facts stacked vertically (for comparing average vs expected).
      * @returns {string}
      */
-    function factPair(labelA, valueA, hintA, labelB, valueB, hintB) {
+    function factPair(labelA, valueA, hintA, labelB, valueB, hintB, third = null) {
         // The pair is a two-column grid: every label shares the first column
         // and every value shares the second one.
         const cells = (label, value, hint) => {
@@ -1046,7 +1079,7 @@ export function buildDashboard(party, context = {}) {
             labelB,
             valueB,
             hintB,
-        )}</span>`;
+        )}${third ? cells(third.label, third.value, third.hint) : ""}</span>`;
     }
 
     /**
@@ -1118,6 +1151,41 @@ export function buildDashboard(party, context = {}) {
         return lines.join("\n");
     }
 
+    /** Canvas context for measuring rendered text width. */
+    let measureContext;
+    const textWidthCache = new Map();
+
+    /**
+     * Actual rendered width of a label, cached. Falls back to character
+     * count when canvas measurement is unavailable (e.g. in tests).
+     * @param {string} text
+     * @returns {number}
+     */
+    function textWidth(text) {
+        const key = String(text ?? "");
+        const cached = textWidthCache.get(key);
+        if (cached !== undefined) return cached;
+
+        let width = key.length;
+        try {
+            if (measureContext === undefined) {
+                const canvas = document.createElement("canvas");
+                measureContext = canvas.getContext("2d");
+                if (measureContext) {
+                    const style = getComputedStyle(document.body);
+                    measureContext.font =
+                        style.font || `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+                }
+            }
+            if (measureContext) width = measureContext.measureText(key).width;
+        } catch {
+            // keep the character-count fallback
+        }
+        if (textWidthCache.size > 500) textWidthCache.clear();
+        textWidthCache.set(key, width);
+        return width;
+    }
+
     /**
      * Comparator used by the pie chart, its legend and the consumables
      * breakdown, following the active sort mode and direction.
@@ -1133,7 +1201,9 @@ export function buildDashboard(party, context = {}) {
                 ? labelA.localeCompare(labelB)
                 : state.legendSort === "length"
                   ? labelA.length - labelB.length || labelA.localeCompare(labelB)
-                  : (a.copper ?? 0) - (b.copper ?? 0);
+                  : state.legendSort === "width"
+                    ? textWidth(labelA) - textWidth(labelB) || labelA.localeCompare(labelB)
+                    : (a.copper ?? 0) - (b.copper ?? 0);
         return state.legendSortDir === "asc" ? base : -base;
     }
 
@@ -1170,8 +1240,13 @@ export function buildDashboard(party, context = {}) {
         const select = document.createElement("select");
         select.dataset.legendSort = "";
         select.title = L("Overview.Sort.Title");
-        const labels = { share: "Overview.Sort.Share", alpha: "Overview.Sort.Alpha", length: "Overview.Sort.Length" };
-        for (const mode of ["share", "alpha", "length"]) {
+        const labels = {
+            share: "Overview.Sort.Share",
+            alpha: "Overview.Sort.Alpha",
+            length: "Overview.Sort.Length",
+            width: "Overview.Sort.Width",
+        };
+        for (const mode of ["share", "alpha", "length", "width"]) {
             const option = document.createElement("option");
             option.value = mode;
             option.textContent = L(labels[mode]);
@@ -1180,7 +1255,6 @@ export function buildDashboard(party, context = {}) {
         select.value = state.legendSort;
 
         controls.append(select, direction);
-
         if (withBack) {
             const back = document.createElement("button");
             back.type = "button";
@@ -1455,11 +1529,13 @@ export function buildDashboard(party, context = {}) {
                       F("Members.CompanionWealthChip", { value: formatCopperAsGp(companionCopper) }),
                   )}</span>`
                 : "";
-        const attributedChip = companionMasterName
-            ? `<span class="wealther-chip wealther-chip-muted" title="${escapeHtml(
-                  L("Members.AttributedHint"),
-              )}">${escapeHtml(F("Members.AttributedTo", { name: companionMasterName }))}</span>`
-            : "";
+        // When the GM can change the master, the dropdown is the only element.
+        const attributedChip =
+            !canAssignMaster && companionMasterName
+                ? `<span class="wealther-chip wealther-chip-muted" title="${escapeHtml(
+                      L("Members.AttributedHint"),
+                  )}">${escapeHtml(F("Members.AttributedTo", { name: companionMasterName }))}</span>`
+                : "";
 
         const identity = el("span", "wealther-member-identity");
         identity.innerHTML = `
@@ -1563,8 +1639,25 @@ export function buildDashboard(party, context = {}) {
             dev.textContent = "–";
         } else {
             const delta = (comparisonCopper ?? copper) - data.expectedPerMemberCopper;
-            dev.textContent = `${delta >= 0 ? "+" : "-"}${formatCopperAsGp(Math.abs(delta))}`;
-            dev.style.color = divergingColor(deviationT);
+            const xpPerPc = data.xp?.tracked
+                ? data.xp.expectedCopper / Math.max(1, data.partySize)
+                : null;
+            const showXp = setting(SETTING.historyXAxisMode) === "xp" && xpPerPc !== null;
+            const xpDelta = xpPerPc === null ? 0 : shownCopper - xpPerPc;
+            const xpDeltaLabel = `${xpDelta >= 0 ? "+" : "-"}${formatCopperAsGp(
+                Math.abs(xpDelta),
+            )}`;
+            dev.innerHTML = `<span class="wealther-member-dev-main" style="color: ${divergingColor(
+                deviationT,
+            )}">${delta >= 0 ? "+" : "-"}${escapeHtml(formatCopperAsGp(Math.abs(delta)))}</span>${
+                showXp
+                    ? `<small class="wealther-member-dev-xp" title="${escapeHtml(
+                          F("Members.Tooltip.ExpectedAtXp", { value: formatCopperAsGp(xpPerPc) }),
+                      )}">${escapeHtml(
+                          F("Members.XpExpected", { value: xpDeltaLabel }),
+                      )}</small>`
+                    : ""
+            }`;
             dev.title = F("Members.Tooltip.GuidelineCell", {
                 member: formatCopperAsGp(data.expectedPerMemberCopper),
                 party: formatCopperAsGp(data.expectedCopper),
@@ -1715,7 +1808,12 @@ export function buildDashboard(party, context = {}) {
      * @param {Array<object>} history
      * @returns {Array<object>}
      */
-    function buildHistorySeries(history, xValue = (entry) => entry.t) {
+    function buildHistorySeries(history, xValue = (entry) => entry.t, pointLabel = null) {
+        const makePoint = (entry, value) => ({
+            x: xValue(entry),
+            y: value,
+            ...(pointLabel ? { label: pointLabel(entry) } : {}),
+        });
         const series = [
             {
                 // The party line lives in the Members group as its first,
@@ -1725,7 +1823,7 @@ export function buildDashboard(party, context = {}) {
                 defaultEnabled: false,
                 label: L("History.Series.Total"),
                 color: "#111111",
-                points: history.map((entry) => ({ x: xValue(entry), y: entry.total })),
+                points: history.map((entry) => makePoint(entry, entry.total)),
             },
             {
                 // Used-up wealth is a consumables/category concept.
@@ -1733,7 +1831,7 @@ export function buildDashboard(party, context = {}) {
                 group: "category",
                 label: L("History.Series.UsedUp"),
                 color: usedUpColor(),
-                points: history.map((entry) => ({ x: xValue(entry), y: entry.used })),
+                points: history.map((entry) => makePoint(entry, entry.used)),
             },
         ];
 
@@ -1748,7 +1846,7 @@ export function buildDashboard(party, context = {}) {
             const points = [];
             for (const entry of history) {
                 const found = (entry.members ?? []).find(([id]) => id === uuid);
-                if (found) points.push({ x: xValue(entry), y: found[1] });
+                if (found) points.push(makePoint(entry, found[1]));
             }
             if (points.length === 0) continue;
             const actor = memberActors.get(uuid);
@@ -1769,7 +1867,7 @@ export function buildDashboard(party, context = {}) {
             const points = [];
             for (const entry of history) {
                 const value = entry.categories?.[key];
-                if (value !== undefined) points.push({ x: xValue(entry), y: value });
+                if (value !== undefined) points.push(makePoint(entry, value));
             }
             if (points.length === 0) continue;
             // The baseline zero-fills every known category; don't clutter the
@@ -1796,6 +1894,7 @@ export function buildDashboard(party, context = {}) {
         const legend = el("div", "wealther-history-legend");
         const groups = [
             ["member", "History.Legend.Members"],
+            ["guideline", "History.Legend.Guideline"],
             ["category", "History.Legend.Categories"],
         ];
         for (const [group, labelKey] of groups) {
@@ -1831,17 +1930,47 @@ export function buildDashboard(party, context = {}) {
     function buildHistory(data) {
         const wrapper = el("div", "wealther-history");
         const history = readHistory(party);
+        const historyPrefs = historyOptions(party);
         const xpAxisAvailable = history.some((entry) => entry.xp?.m > 0);
-        const useXpAxis = setting(SETTING.historyXpAxis) && xpAxisAvailable;
-        const xValue = (entry) => (useXpAxis ? (entry.xp?.f ?? entry.lvl) : entry.t);
+        const storedMode = setting(SETTING.historyXAxisMode);
+        const axisMode = ["date", "session", "xp"].includes(storedMode) ? storedMode : "session";
+        // The continuous XP guideline needs the XP axis, so it implies it.
+        const xpRequested = axisMode === "xp";
+        const useXpAxis = xpRequested && xpAxisAvailable;
+
+        // Sessions compress week-long idle gaps into one slot. Inactive
+        // snapshots (lone GM prep, no wealth change) don't start a session.
+        const sessions = !useXpAxis && axisMode === "session" ? buildSessions(history) : [];
+        const useSessionAxis = sessions.length > 0;
+        const sessionX = new Map();
+        if (useSessionAxis) {
+            sessions.forEach((session, index) => {
+                const span = session.end - session.start;
+                for (const entry of session.entries) {
+                    const fraction = span > 0 ? (entry.t - session.start) / span : 0.5;
+                    sessionX.set(entry.t, index + 0.05 + fraction * 0.9);
+                }
+            });
+        }
+
+        // XP axis counts completed levels: L0 is the start of level 1.
+        const xValue = (entry) =>
+            useXpAxis
+                ? Math.max(0, (entry.xp?.f ?? entry.lvl) - 1)
+                : useSessionAxis
+                  ? (sessionX.get(entry.t) ?? 0)
+                  : entry.t;
+
         // One point per x value keeps XP-mode lines from zig-zagging.
-        const chartHistory = useXpAxis
-            ? (() => {
-                  const byX = new Map();
-                  for (const entry of history) byX.set(xValue(entry), entry);
-                  return [...byX.values()].sort((a, b) => xValue(a) - xValue(b));
-              })()
-            : history;
+        const chartHistory = useSessionAxis
+            ? history.filter((entry) => sessionX.has(entry.t))
+            : useXpAxis
+              ? (() => {
+                    const byX = new Map();
+                    for (const entry of history) byX.set(xValue(entry), entry);
+                    return [...byX.values()].sort((a, b) => xValue(a) - xValue(b));
+                })()
+              : history;
 
         const header = el("div", "wealther-history-header");
         header.appendChild(el("h3", "wealther-section-title", escapeHtml(L("History.Title"))));
@@ -1880,7 +2009,13 @@ export function buildDashboard(party, context = {}) {
             return wrapper;
         }
 
-        const allSeries = buildHistorySeries(chartHistory, xValue);
+        const allSeries = buildHistorySeries(
+            chartHistory,
+            xValue,
+            // Session positions are compressed, so keep each snapshot's real
+            // date in its hover info instead of the session-start date.
+            useSessionAxis ? (entry) => historyDate(entry.t) : null,
+        );
         // Default: only the actual member lines (the party line is disabled).
         // With no members at all, fall back to the party line so the chart is
         // not empty.
@@ -1895,16 +2030,18 @@ export function buildDashboard(party, context = {}) {
         // The guideline is static per level, so show it as background bands
         // instead of pretending it changes over time. Consecutive snapshots
         // of the same level are merged into one labelled band.
+        const guidelineOptions = {
+            mode: data.guidelineMode,
+            boost: data.options.guidelineBoost,
+            formula: data.options.guidelineFormula,
+            table: data.options.guidelineTable,
+        };
+
         // Static reference lines: the guideline for every party level at the
         // current party size. These are unrelated to the stored snapshots.
         const referenceLines = [];
         for (let lvl = 1; lvl <= 20; lvl++) {
-            const raw = expectedPartyWealth(lvl, data.partySize, {
-                mode: data.guidelineMode,
-                boost: data.options.guidelineBoost,
-                formula: data.options.guidelineFormula,
-                table: data.options.guidelineTable,
-            }).expected;
+            const raw = expectedPartyWealth(lvl, data.partySize, guidelineOptions).expected;
             // Keep the exact guideline value for the level reference lines.
             referenceLines.push({
                 y: raw * 100,
@@ -1914,37 +2051,127 @@ export function buildDashboard(party, context = {}) {
             });
         }
 
+        // Continuous guideline interpolated by XP, only on the XP axis and
+        // only when both XP display settings are enabled.
+        const showXpGuidelineLine = useXpAxis;
+        let xpGuideline = null;
+        let memberGuideline = null;
+        if (showXpGuidelineLine) {
+            const values = chartHistory.map(xValue);
+            // Stop at the current XP progress: never extend the axis into the
+            // next level just because the guideline line continues there.
+            const max = Math.min(20, Math.max(0, Math.max(...values)));
+            const points = [];
+            const memberPoints = [];
+            const divisor = Math.max(1, data.partySize);
+            const pushPoint = (progress) => {
+                const whole = Math.floor(progress);
+                const fraction = progress - whole;
+                const before = expectedPartyWealth(whole, data.partySize, guidelineOptions).expected;
+                const at = expectedPartyWealth(
+                    Math.min(20, whole + 1),
+                    data.partySize,
+                    guidelineOptions,
+                ).expected;
+                const value = before + fraction * (at - before);
+                points.push({
+                    x: progress,
+                    y: value * 100,
+                    label: F("History.XpGuidelinePoint", {
+                        xp: Math.round(fraction * (data.xp.max || 0)),
+                        max: Math.round(data.xp.max || 0),
+                        value: formatGp(value),
+                        level: `L${progress.toFixed(1)}`,
+                    }),
+                });
+                // Member share is simply the party guideline divided by size.
+                memberPoints.push({ x: progress, y: (value / divisor) * 100 });
+            };
+            for (let progress = 0; progress < max; progress += 0.1) pushPoint(progress);
+            pushPoint(max);
+            xpGuideline = {
+                key: "xp-guideline",
+                group: "guideline",
+                label: L("History.Series.XpGuideline"),
+                color: "#009E73",
+                points,
+                dashed: true,
+                strokeWidth: 1.4,
+                excludeOverlap: true,
+            };
+            memberGuideline = {
+                key: "xp-member-guideline",
+                group: "guideline",
+                label: L("History.Series.XpMemberGuideline"),
+                color: "#CC79A7",
+                points: memberPoints,
+                dashed: true,
+                strokeWidth: 1.4,
+                excludeOverlap: true,
+            };
+        }
+
+        // Both are normal legend lines, but start disabled.
+        if (xpGuideline || memberGuideline) {
+            allSeries.unshift(...[xpGuideline, memberGuideline].filter(Boolean));
+        }
+        const chartSeries = allSeries.filter((entry) => enabled.has(entry.key));
+
         wrapper.appendChild(
-            lineChart(visibleSeries, {
+            lineChart(chartSeries, {
                 formatX: useXpAxis
                     ? (value) => `L${Number(value).toFixed(1).replace(/\.0$/, "")}`
-                    : (timestamp) => historyDate(timestamp, { dateOnly: true }),
+                    : useSessionAxis
+                      ? (value) => {
+                            const session = sessions[Math.floor(value)];
+                            return session ? historyDate(session.start, { dateOnly: true }) : "";
+                        }
+                      : (timestamp) => historyDate(timestamp, { dateOnly: true }),
+                xTicks: useSessionAxis ? sessions.map((_, index) => index + 0.5) : null,
                 // Only the helper labels snap to 100 gp; the guideline and
                 // wealth lines keep their exact values and positions.
                 formatY: (copper) => formatCopperAsGp(Math.round(copper / 10_000) * 10_000),
+                // Point hovers keep the exact value; only axis labels snap.
+                formatPointY: (copper) => formatCopperAsGp(copper),
                 referenceLines,
             }),
         );
         wrapper.appendChild(buildHistoryLegend(allSeries, enabled));
         const hintRow = el("div", "wealther-history-hint-row");
         hintRow.appendChild(el("p", "wealther-note wealther-muted", escapeHtml(L("History.GuidelineBands"))));
+        const axisHint = useXpAxis
+            ? L("History.XpAxisActive")
+            : useSessionAxis
+              ? L("History.SessionAxisActive")
+              : xpRequested
+                ? L("History.XpAxisUnavailable")
+                : axisMode === "session"
+                  ? L("History.SessionAxisUnavailable")
+                  : "";
+        if (axisHint) {
+            hintRow.appendChild(el("p", "wealther-note wealther-muted", escapeHtml(axisHint)));
+        }
+
+        const hintOptions = el("div", "wealther-history-hint-options");
+        if (isGM) {
+            const compressionToggle = document.createElement("label");
+            compressionToggle.className = "wealther-history-option";
+            compressionToggle.title = L("History.CompressHint");
+            compressionToggle.innerHTML = `<input type="checkbox" data-history-compress ${
+                historyPrefs.compress ? "checked" : ""
+            } /> <span>${escapeHtml(L("History.Compress"))}</span>`;
+            hintOptions.appendChild(compressionToggle);
+        }
         const snapshotInfo = el(
             "span",
-            "wealther-note wealther-muted",
+            "wealther-note wealther-muted wealther-history-snapshots",
             escapeHtml(F("History.SnapshotsOf", { count: history.length, limit: historyLimit() })),
         );
         snapshotInfo.title = L("History.SnapshotsHint");
-        hintRow.appendChild(snapshotInfo);
+        hintOptions.appendChild(snapshotInfo);
+        // Info first, then the compression/snapshot row directly above the table.
         wrapper.appendChild(hintRow);
-        if (setting(SETTING.historyXpAxis)) {
-            wrapper.appendChild(
-                el(
-                    "p",
-                    "wealther-note wealther-muted",
-                    escapeHtml(useXpAxis ? L("History.XpAxisActive") : L("History.XpAxisUnavailable")),
-                ),
-            );
-        }
+        wrapper.appendChild(hintOptions);
 
         const hasXp = history.some((entry) => entry.xp?.m > 0);
         const table = el("table", "wealther-history-table");
@@ -2801,7 +3028,7 @@ export function buildDashboard(party, context = {}) {
         // which would re-render the DOM and reset the checkbox mid-update.
         if (
             target.matches(
-                "[data-show-coins], [data-show-used-up], [data-item-exclude], [data-member-include], [data-history-date], [data-companion-master]",
+                "[data-show-coins], [data-show-used-up], [data-item-exclude], [data-member-include], [data-history-date], [data-companion-master], [data-history-compress]",
             )
         ) {
             event.stopPropagation();
@@ -2822,6 +3049,28 @@ export function buildDashboard(party, context = {}) {
                     console.error("Wealther | Failed to set the companion master", error);
                     ui.notifications?.error(L("Settings.SaveError"));
                 });
+            return;
+        }
+        if (target.matches("[data-history-compress]")) {
+            const checked = target.checked;
+            const before = readHistory(party).length;
+            Promise.resolve()
+                .then(async () => {
+                    if (checked && !(await confirmHistoryCompression())) return;
+                    await game.settings.set(MODULE_ID, SETTING.historyCompress, checked);
+                    await rewriteHistory(party);
+                    const after = readHistory(party).length;
+                    ui.notifications?.info(
+                        before === after
+                            ? L("History.OptionSavedNoChange")
+                            : F("History.OptionSaved", { before, after }),
+                    );
+                })
+                .catch((error) => {
+                    console.error("Wealther | Failed to save the history compression setting", error);
+                    ui.notifications?.error(L("History.SaveError"));
+                })
+                .finally(() => render({ recompute: false }));
             return;
         }
         if (target.matches("[data-history-date]")) {

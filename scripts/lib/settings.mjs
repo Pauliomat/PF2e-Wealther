@@ -33,8 +33,11 @@ export const SETTING = Object.freeze({
     hideRarityColumn: "hideRarityColumn",
     colorBlindMode: "colorBlindMode",
     colorBlindUserColors: "colorBlindUserColors",
-    showXpGuideline: "showXpGuideline",
-    historyXpAxis: "historyXpAxis",
+
+    historyXAxisMode: "historyXAxisMode",
+    historyKeepBaseline: "historyKeepBaseline",
+    historyCompress: "historyCompress",
+
     currencyInGp: "currencyInGp",
     usedUpWealth: "usedUpWealth",
     usedUpCountsTowardGuideline: "usedUpCountsTowardGuideline",
@@ -76,8 +79,11 @@ export const SETTING_DEFAULTS = Object.freeze({
     hideRarityColumn: true,
     colorBlindMode: "off",
     colorBlindUserColors: false,
-    showXpGuideline: false,
-    historyXpAxis: false,
+
+    historyXAxisMode: "session",
+    historyKeepBaseline: true,
+    historyCompress: false,
+
     currencyInGp: true,
     usedUpWealth: 0, // gp already consumed/sold by the party
     usedUpCountsTowardGuideline: true,
@@ -172,6 +178,8 @@ const GM_ONLY_SETTINGS = new Set([
     SETTING.historyMaxEntries,
     SETTING.historyAutoSnapshot,
     SETTING.historyAutoInterval,
+    SETTING.historyKeepBaseline,
+    SETTING.historyCompress,
     SETTING.runeCopyRuleElement,
     SETTING.includeStashByDefault,
     SETTING.sellFromPartyStash,
@@ -276,6 +284,19 @@ function injectGuidelineComparison(root) {
         block.dataset.wealtherGuidelineComparison = "";
     }
     if (anchor.nextElementSibling !== block) anchor.after(block);
+}
+
+/**
+ * Ask before enabling history compression, explaining what it changes.
+ * @returns {Promise<boolean>}
+ */
+export async function confirmHistoryCompression() {
+    const DialogV2 = foundry.applications?.api?.DialogV2;
+    if (!DialogV2?.confirm) return true;
+    return DialogV2.confirm({
+        window: { title: game.i18n.localize("WEALther.Settings.Module.HistoryCompress.ConfirmTitle") },
+        content: `<p>${game.i18n.localize("WEALther.Settings.Module.HistoryCompress.ConfirmBody")}</p>`,
+    });
 }
 
 /**
@@ -412,6 +433,8 @@ class ResetSettingsApp extends foundry.applications.api.ApplicationV2 {
                     skipped: skipped.length,
                 }),
             );
+            // Close so the old values are not left on screen.
+            this.close?.();
         });
         return container;
     }
@@ -427,7 +450,13 @@ class ResetSettingsApp extends foundry.applications.api.ApplicationV2 {
  * Settings inside a group are sorted alphabetically by key.
  */
 const SETTING_GROUPS = Object.freeze({
-    wealth: ["autoExcludeCompanions", "colorBasisDefault", "includeStashByDefault"],
+    wealth: [
+        "attributeCompanionWealth",
+        "attributeUsedUpToMembers",
+        "autoExcludeCompanions",
+        "colorBasisDefault",
+        "includeStashByDefault",
+    ],
     guideline: [
         "guidelineBoost",
         "guidelineFormula",
@@ -437,9 +466,20 @@ const SETTING_GROUPS = Object.freeze({
         "targetWealthOverride",
         "treasureLevel",
     ],
-    usedUp: ["notifyConsumableUse", "trackConsumableUse", "usedUpCountsTowardGuideline", "usedUpWealth"],
-    history: ["historyAutoInterval", "historyAutoSnapshot", "historyMaxEntries"],
-    xp: ["historyXpAxis", "showXpGuideline"],
+    usedUp: [
+        "consumedLogMaxEntries",
+        "notifyConsumableUse",
+        "trackConsumableUse",
+        "usedUpCountsTowardGuideline",
+        "usedUpWealth",
+    ],
+    history: [
+        "historyAutoInterval",
+        "historyAutoSnapshot",
+        "historyKeepBaseline",
+        "historyMaxEntries",
+        "historyXAxisMode",
+    ],
     items: ["countTemporaryItems", "perItemExclusion", "sellFromPartyStash", "sellValuePercent"],
     display: [
         "colorBlindMode",
@@ -625,18 +665,30 @@ export function registerSettings() {
         default: SETTING_DEFAULTS.colorBlindUserColors,
     });
 
-    register(SETTING.showXpGuideline, {
-        name: "WEALther.Settings.Module.ShowXpGuideline.Name",
-        hint: "WEALther.Settings.Module.ShowXpGuideline.Hint",
+    register(SETTING.historyKeepBaseline, {
+        name: "WEALther.Settings.Module.HistoryKeepBaseline.Name",
+        hint: "WEALther.Settings.Module.HistoryKeepBaseline.Hint",
         type: Boolean,
-        default: SETTING_DEFAULTS.showXpGuideline,
+        default: SETTING_DEFAULTS.historyKeepBaseline,
     });
 
-    register(SETTING.historyXpAxis, {
-        name: "WEALther.Settings.Module.HistoryXpAxis.Name",
-        hint: "WEALther.Settings.Module.HistoryXpAxis.Hint",
+    register(SETTING.historyCompress, {
+        name: "WEALther.Settings.Module.HistoryCompress.Name",
+        hint: "WEALther.Settings.Module.HistoryCompress.Hint",
         type: Boolean,
-        default: SETTING_DEFAULTS.historyXpAxis,
+        default: SETTING_DEFAULTS.historyCompress,
+    });
+
+    register(SETTING.historyXAxisMode, {
+        name: "WEALther.Settings.Module.HistoryXAxisMode.Name",
+        hint: "WEALther.Settings.Module.HistoryXAxisMode.Hint",
+        type: String,
+        default: SETTING_DEFAULTS.historyXAxisMode,
+        choices: {
+            date: "WEALther.Settings.Module.HistoryXAxisMode.Date",
+            session: "WEALther.Settings.Module.HistoryXAxisMode.Session",
+            xp: "WEALther.Settings.Module.HistoryXAxisMode.Xp",
+        },
     });
 
     register(SETTING.hideRarityColumn, {

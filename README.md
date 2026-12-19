@@ -107,7 +107,7 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Consumables breakdown (scrolls, potions, elixirs, …) including used-up wealth as its own subcategory.
 - Category legend sortable by share of wealth, alphabetically, or by word length, with an ascending/descending toggle.
 - GM option to hide the guideline, difference, gauge and status from players.
-- Optional XP-adjusted expected line and gauge marker, interpolated between the previous and current level from average PC XP progress (off by default).
+- XP x-axis mode adds an XP-adjusted expected headline figure and gauge marker, interpolated between the previous and current level from average PC XP progress, plus an expected-at-XP member statistic.
 
 ### Members tab
 
@@ -115,8 +115,8 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 
 - Wealth ranking of every party member, richest first.
 - Diverging color coding (red = below, green = on target, blue = above) relative to the party average or expected wealth per member.
-- Per-member wealth distribution bar, share of party wealth, color-coded difference to the party average and difference to the expected wealth per member.
-- Companion handling: familiars, pets and Companion Compendia eidolons are excluded automatically; their wealth can be attributed to their master (setting on by default), with a manual master selector in the Members tab.
+- Per-member wealth distribution bar, share of party wealth, color-coded difference to the party average and difference to the expected wealth per member, with the XP-adjusted expectation underneath when available.
+- Companion handling: familiars, pets and Companion Compendia eidolons are excluded automatically; their wealth can be attributed to their master (setting on by default), resolved from PF2e’s familiar link, a stored master id, PF2e Toolbelt’s link or ownership, with a single manual master dropdown in the Members tab.
 - GM can include/exclude any member with a Count checkbox; manual inclusion overrides automatic exclusion.
 - Exclusion reasons are shown (familiar, eidolon, manual, …).
 
@@ -142,8 +142,9 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Per-member lines are shown by default; per-category lines are optional. Every line, or a whole group via its title, can be toggled from the grouped legend.
 - GMs can record, delete or clear snapshots. The first snapshot automatically gets a baseline entry (counted as level 1) with its date editable; the baseline button is always available to re-add or refresh it after member changes.
 - Automatic snapshots are on by default: while the world is running, the active GM records one per party every hour (configurable from 15 minutes to 24 hours).
-- Optional XP x-axis: when snapshots contain XP progress, plot fractional party level instead of time (off by default).
-- Unchanged periods are compressed to their first and last entry, and the history is capped by a GM-only setting (default 200 entries, oldest discarded first), so it cannot grow without bound. A warning is shown when the limit discards data.
+- History x-axis modes: date-based, session-aware (default; compresses idle gaps while keeping each snapshot's real hover date) and XP-based (completed levels, when XP is tracked).
+- XP mode also makes continuous party and member XP guideline lines available as legend toggles (both off by default).
+- The history is capped by a GM-only setting (default 200 entries, oldest discarded first), so it cannot grow without bound. A warning is shown when the limit discards data. Optional compression (off by default, with a confirmation) collapses unchanged periods to one latest entry; baseline retention is a separate GM setting kept on by default.
 
 ### Stash selling
 
@@ -237,6 +238,7 @@ await game.pf2eWealther.resetConsumedWealth(partyActor);
 
 - Foundry VTT **v14** (verified 14.371)
 - Pathfinder Second Edition system **v7+** (rune-property names are handled for 7.x and 8.x)
+- Starfinder Second Edition system (shares the PF2e codebase; currency is displayed in credits)
 - Starfinder Second Edition system (verified 1.7.2): values are shown and entered in credits; rune sharing has no effect there
 - Languages: English and German
 - Optional integration with **Marks Mod** (`marks-mods`) since one feature (stash selling) overlaps

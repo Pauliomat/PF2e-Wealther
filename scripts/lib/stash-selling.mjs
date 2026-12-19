@@ -13,6 +13,7 @@
 
 import { F, formatCopperAsGp, isSupportedSystem, L, usesCredits } from "./constants.mjs";
 import {
+    confirmHistoryCompression,
     consumeSettingHighlight,
     injectSettingsGroupHeaders,
     MODULE_ID,
@@ -346,10 +347,22 @@ export function onRenderSettingsConfig(_app, html) {
             element.name?.endsWith(key),
         );
 
+    // Ask before enabling history compression from the settings page.
+    const applyCompressionConfirmation = () => {
+        const input = findSettingInput("historyCompress");
+        if (!input || input.dataset.wealtherConfirmBound) return;
+        input.dataset.wealtherConfirmBound = "true";
+        input.addEventListener("change", async () => {
+            if (!input.checked) return;
+            if (!(await confirmHistoryCompression())) input.checked = false;
+        });
+    };
+
     // The settings window is a category browser: the Wealther controls only
     // exist after its category tab is selected.
     const applyHeadersAndHighlight = (attempt = 0) => {
         injectSettingsGroupHeaders(root);
+        applyCompressionConfirmation();
         if (highlight) {
             const input = findSettingInput(highlight);
             const group = input?.closest(".form-group, .setting, [data-setting-id]");

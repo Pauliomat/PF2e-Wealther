@@ -131,8 +131,10 @@ export function stackedBar(segments, { height = 12 } = {}) {
  *  padding?: { top?: number, right?: number, bottom?: number, left?: number },
  *  formatX?: (value: number) => string,
  *  formatY?: (value: number) => string,
+ *  formatPointY?: ((value: number) => string)|null,
  *  yMin?: number,
  *  yMax?: number|null,
+ *  xTicks?: number[]|null,
  *  referenceLines?: Array<{ y: number, label?: string, title?: string, color?: string, emphasis?: boolean, dashed?: boolean }>,
  * }} [options]
  * @returns {HTMLElement}
@@ -145,8 +147,10 @@ export function lineChart(
         padding = {},
         formatX = (value) => String(value),
         formatY = (value) => String(value),
+        formatPointY = null,
         yMin = 0,
         yMax = null,
+        xTicks = null,
         referenceLines = [],
     } = {},
 ) {
@@ -233,7 +237,9 @@ export function lineChart(
     // ticks.
     const isLevelAxis = all.every((point) => Number.isInteger(point.x)) && xMax - xMin <= 20;
     let tickValues;
-    if (isLevelAxis) {
+    if (Array.isArray(xTicks) && xTicks.length > 0) {
+        tickValues = xTicks;
+    } else if (isLevelAxis) {
         const step = xMax - xMin <= 10 ? 1 : 2;
         tickValues = [];
         for (let value = Math.ceil(xMin); value <= xMax; value += step) tickValues.push(value);
@@ -270,7 +276,11 @@ export function lineChart(
     const adjacency = visible.map(() => new Set());
     for (let i = 0; i < visible.length; i++) {
         for (let j = i + 1; j < visible.length; j++) {
-            if (overlaps(visible[i], visible[j])) {
+            if (
+                !visible[i].excludeOverlap &&
+                !visible[j].excludeOverlap &&
+                overlaps(visible[i], visible[j])
+            ) {
                 adjacency[i].add(j);
                 adjacency[j].add(i);
             }
@@ -311,7 +321,9 @@ export function lineChart(
                     const cx = x(point.x).toFixed(1);
                     const cy = y(point.y).toFixed(1);
                     const title = escapeHtml(
-                        `${entry.label}: ${formatY(point.y)} (${formatX(point.x)})`,
+                        `${entry.label}: ${(formatPointY ?? formatY)(point.y)} (${
+                            point.label ?? formatX(point.x)
+                        })`,
                     );
                     // A small visible dot plus a larger invisible hit area, so
                     // every point is easy to hover.
@@ -326,11 +338,14 @@ export function lineChart(
             const dash = dashByIndex.get(index);
             const line =
                 entry.points.length > 1
-                    ? `<polyline points="${points}" fill="none" stroke="${entry.color}" stroke-width="1.8"${
-                          dash
-                              ? ` stroke-dasharray="${dash.array}" stroke-dashoffset="${dash.offset}"`
-                              : ""
-                      }>
+                    ? `<polyline points="${points}" fill="none" stroke="${entry.color}"
+                        stroke-width="${entry.strokeWidth ?? 1.8}"${
+                            dash
+                                ? ` stroke-dasharray="${dash.array}" stroke-dashoffset="${dash.offset}"`
+                                : entry.dashed
+                                  ? ' stroke-dasharray="5 4"'
+                                  : ""
+                        }>
                         <title>${escapeHtml(entry.label)}</title>
                     </polyline>`
                     : "";

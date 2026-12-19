@@ -39,6 +39,8 @@
         "PartySizeNoteExcluded": "{count} included (+{excluded} excluded)",
         "AveragePerMember": "Average per PC",
         "ExpectedPerMember": "Expected per PC",
+        "ExpectedAtXp": "Expected at XP",
+        "ExpectedAtXpHint": "Expected wealth per PC at the party's current XP progress.",
         "AverageHint": "Average wealth per included member: party wealth ÷ party size.",
         "ExpectedHint": "Expected wealth per member: guideline ÷ party size.",
         "Currency": "Currency on Hand",
@@ -70,7 +72,8 @@
       "UsedUpHint": "Wealth already consumed or sold; it is no longer in the party's inventory.",
       "XpExpected": "Expected at XP",
       "XpProgress": "L{level} · {percent}% XP",
-      "XpHint": "Average PC XP: {value} / {max}. The expected value interpolates the guideline between the previous and current level. A spread of {spread} levels means the PCs are at different progress.",
+      "XpHint": "Expected wealth at the party's current XP progress. Average PC XP: {value} / {max}.",
+      "XpHintSpread": "The PCs are at different progress (spread: {spread} levels).",
       "XpMarker": "XP",
       "XpMarkerTitle": "XP-adjusted expected wealth at L{level}: {value}",
       "UsedUpDrilldown": {
@@ -96,7 +99,8 @@
         "Descending": "Descending (click to switch to ascending)",
         "Share": "share of wealth",
         "Alpha": "alphabetical",
-        "Length": "word length"
+        "Length": "word length",
+        "Width": "word width"
       },
       "Formula": {
         "Manual": "Manual target: {value}",
@@ -141,6 +145,7 @@
       },
       "Average": "Average",
       "Expected": "Expected per member",
+      "XpExpected": "XP: {value}",
       "UsedUpChip": "{value} used",
       "UsedUpHint": "Tracked consumables already used by this member.",
       "CompanionWealthChip": "+{value} companions",
@@ -158,7 +163,8 @@
         "Companions": "Companions",
         "AverageHeader": "Average member wealth: {value}",
         "GuidelineHeader": "Expected wealth per member: {value}",
-        "GuidelineCell": "Guideline per member: {member} (party: {party})"
+        "GuidelineCell": "Guideline per member: {member} (party: {party})",
+        "ExpectedAtXp": "Expected wealth per PC at current XP: {value}"
       },
       "ColorBasis": {
         "Mean": "colored relative to the party average",
@@ -277,7 +283,6 @@
         "guideline": "Guideline & Treasure",
         "usedUp": "Used Up Wealth",
         "history": "Wealth History",
-        "xp": "XP & Progress",
         "items": "Items & Selling",
         "display": "Display & Interface",
         "runes": "Rune Sharing"
@@ -469,17 +474,26 @@
           "Name": "Wealth history limit",
           "Hint": "(GM only) Maximum number of wealth snapshots stored per party. Older snapshots are discarded first."
         },
+        "HistoryCompress": {
+          "Name": "History compression",
+          "Hint": "(GM only) Collapse unchanged periods in the wealth history to a single latest snapshot. Off by default; enabling it asks for confirmation.",
+          "ConfirmTitle": "Enable history compression?",
+          "ConfirmBody": "Compression collapses unchanged periods into one latest snapshot. This permanently discards intermediate snapshots, cannot be undone, and makes the history limit discard older data sooner. The baseline snapshot is protected by its own setting. Enable compression?"
+        },
+        "HistoryKeepBaseline": {
+          "Name": "Keep baseline snapshot",
+          "Hint": "(GM only) Protect the baseline snapshot from history compression and trimming. On by default."
+        },
         "HistoryAutoSnapshot": {
           "Name": "Automatic wealth snapshots",
           "Hint": "(GM only) While the world is running, the active GM records a wealth snapshot for each party at the configured interval. On by default."
         },
-        "ShowXpGuideline": {
-          "Name": "Show XP-adjusted guideline",
-          "Hint": "Add a secondary expected-wealth line and gauge marker based on average PC XP progress. Off by default."
-        },
-        "HistoryXpAxis": {
-          "Name": "Use XP for History x-axis",
-          "Hint": "Plot wealth history by fractional party level instead of time when snapshots contain XP data. Off by default."
+        "HistoryXAxisMode": {
+          "Name": "History tab x-axis mode",
+          "Hint": "How the History graph's horizontal axis is laid out. Session-aware compresses idle gaps between play sessions, XP plots completed levels and also enables the XP guideline lines and XP figures, and date keeps real time.",
+          "Date": "Date (real time)",
+          "Session": "Session-aware",
+          "Xp": "XP (completed levels)"
         },
         "HistoryAutoInterval": {
           "Name": "Automatic snapshot interval",
@@ -563,23 +577,34 @@
       "Snapshots": "Snapshots",
       "SnapshotsOf": "Snapshots {count} out of {limit}",
       "SnapshotsHint": "The history limit can be changed in the Wealther module settings.",
+      "Compress": "History compression",
+      "CompressHint": "Collapse unchanged periods to a single latest snapshot. Already merged entries cannot be restored; the baseline is protected by a module setting.",
+      "CompressedToast": "History compressed: {before} → {after} snapshots.",
+      "OptionSaved": "History option saved: {before} → {after} snapshots.",
+      "OptionSavedNoChange": "History option saved; no stored snapshots changed.",
       "SinceFirst": "Since first",
       "Latest": "Latest",
       "Series": {
         "Total": "Party Wealth",
         "Guideline": "Guideline",
-        "UsedUp": "Used Up Wealth"
+        "UsedUp": "Used Up Wealth",
+        "XpGuideline": "XP adjusted party guideline",
+        "XpMemberGuideline": "XP adjusted member guideline"
       },
       "BandTitle": "Level {level} · Guideline {value}",
       "GuidelineBands": "Grey lines show the guideline for each party level at the current party size.",
-      "XpAxisActive": "X axis: XP progress (fractional level).",
+      "XpAxisActive": "X axis: XP progress (levels completed; L0 = start of level 1).",
       "XpAxisUnavailable": "X axis: no XP data in these snapshots; showing time instead.",
+      "SessionAxisActive": "X axis: play sessions (idle gaps compressed).",
+      "SessionAxisUnavailable": "X axis: no session activity detected; showing time instead.",
+      "XpGuidelinePoint": "XP adjusted party guideline at {xp}/{max} XP: {value} ({level})",
       "LimitReached": "Wealth history has reached its limit of {limit} snapshots. Older snapshots will be discarded. The limit can be changed in the Wealther module settings.",
       "LimitDiscarded": "Wealth history limit reached: discarded {similar} similar snapshot(s) and {oldest} older snapshot(s). The limit is {limit} and can be changed in the Wealther module settings.",
       "Legend": {
         "Main": "Party",
         "Members": "Members",
         "Categories": "Categories",
+        "Guideline": "Guideline",
         "ToggleGroup": "Click to show or hide this whole group"
       },
       "Table": {

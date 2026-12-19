@@ -175,6 +175,17 @@ function resolveCompanionMaster(actor, members) {
     const native = actor.master;
     if (native?.uuid && byUuid.has(native.uuid)) return byUuid.get(native.uuid);
 
+    // Familiars whose master getter fails (e.g. a non-character master) and
+    // companions linked by other modules can still have a usable actor id.
+    for (const masterId of [
+        actor.system?.master?.id,
+        actor.flags?.["pf2e-toolbelt"]?.shareData?.data?.master,
+    ]) {
+        if (!masterId) continue;
+        const master = game.actors?.get?.(masterId);
+        if (master && byUuid.has(master.uuid)) return byUuid.get(master.uuid);
+    }
+
     const ownerLevel = globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3;
     const ownerIds = Object.entries(actor.ownership ?? {})
         .filter(([, level]) => Number(level) >= ownerLevel)
@@ -380,6 +391,7 @@ function computeXpState(memberEntries, partySize, guidelineOptions) {
         if (max <= 0) continue;
         const value = Math.max(0, Number(data?.value) || 0);
         const progress = Math.min(0.999, Math.max(0, value / max));
+        const fractional = Math.min(20, member.level + progress);
         entries.push({
             uuid: member.actor.uuid,
             name: member.actor.name,
@@ -387,7 +399,7 @@ function computeXpState(memberEntries, partySize, guidelineOptions) {
             value,
             max,
             progress,
-            fractional: Math.min(20, member.level + progress),
+            fractional,
         });
     }
 

@@ -39,6 +39,8 @@
         "PartySizeNoteExcluded": "{count} enthalten (+{excluded} ausgeschlossen)",
         "AveragePerMember": "Durchschnitt pro SC",
         "ExpectedPerMember": "Erwartet pro SC",
+        "ExpectedAtXp": "Erwartet bei EP",
+        "ExpectedAtXpHint": "Erwartetes Vermögen pro SC beim aktuellen EP-Fortschritt der Gruppe.",
         "AverageHint": "Durchschnittliches Vermögen pro enthaltenem Mitglied: Gruppenvermögen ÷ Gruppengröße.",
         "ExpectedHint": "Erwartetes Vermögen pro Mitglied: Richtwert ÷ Gruppengröße.",
         "Currency": "Bargeld",
@@ -70,7 +72,8 @@
       "UsedUpHint": "Bereits verbrauchtes oder verkauftes Vermögen; es ist nicht mehr im Inventar der Gruppe.",
       "XpExpected": "Erwartet bei EP",
       "XpProgress": "Stufe {level} · {percent} % EP",
-      "XpHint": "Durchschnittliche SC-EP: {value} / {max}. Der erwartete Wert interpoliert den Richtwert zwischen vorheriger und aktueller Stufe. Eine Streuung von {spread} Stufen bedeutet unterschiedlichen Fortschritt der SC.",
+      "XpHint": "Erwartetes Vermögen beim aktuellen EP-Fortschritt der Gruppe. Durchschnittliche SC-EP: {value} / {max}.",
+      "XpHintSpread": "Die SC sind unterschiedlich weit fortgeschritten (Streuung: {spread} Stufen).",
       "XpMarker": "EP",
       "XpMarkerTitle": "EP-angepasstes erwartetes Vermögen auf Stufe {level}: {value}",
       "UsedUpDrilldown": {
@@ -96,7 +99,8 @@
         "Descending": "Absteigend (klicken für aufsteigend)",
         "Share": "Anteil am Vermögen",
         "Alpha": "alphabetisch",
-        "Length": "Wortlänge"
+        "Length": "Wortlänge",
+        "Width": "Wortbreite"
       },
       "Formula": {
         "Manual": "Manuelles Ziel: {value}",
@@ -141,6 +145,7 @@
       },
       "Average": "Durchschnitt",
       "Expected": "Erwartet pro Mitglied",
+      "XpExpected": "EP: {value}",
       "UsedUpChip": "{value} verbraucht",
       "UsedUpHint": "Bereits verbrauchte Verbrauchsgüter dieses Mitglieds.",
       "CompanionWealthChip": "+{value} Gefährten",
@@ -158,7 +163,8 @@
         "Companions": "Gefährten",
         "AverageHeader": "Durchschnittliches Mitgliedsvermögen: {value}",
         "GuidelineHeader": "Erwartetes Vermögen pro Mitglied: {value}",
-        "GuidelineCell": "Richtwert pro Mitglied: {member} (Gruppe: {party})"
+        "GuidelineCell": "Richtwert pro Mitglied: {member} (Gruppe: {party})",
+        "ExpectedAtXp": "Erwartetes Vermögen pro SC bei aktuellem EP-Stand: {value}"
       },
       "ColorBasis": {
         "Mean": "relativ zum Gruppendurchschnitt eingefärbt",
@@ -277,7 +283,6 @@
         "guideline": "Richtwert & Schatz",
         "usedUp": "Verbrauchtes Vermögen",
         "history": "Vermögensverlauf",
-        "xp": "EP & Fortschritt",
         "items": "Gegenstände & Verkauf",
         "display": "Anzeige & Oberfläche",
         "runes": "Runenweitergabe"
@@ -469,17 +474,26 @@
           "Name": "Limit für den Vermögensverlauf",
           "Hint": "(Nur SL) Maximale Anzahl gespeicherter Vermögens-Snapshots pro Gruppe. Ältere Snapshots werden zuerst verworfen."
         },
+        "HistoryCompress": {
+          "Name": "Verlaufskomprimierung",
+          "Hint": "(Nur SL) Unveränderte Zeiträume im Vermögensverlauf auf einen einzelnen, neuesten Snapshot zusammenfassen. Standardmäßig aus; das Aktivieren erfordert eine Bestätigung.",
+          "ConfirmTitle": "Verlaufskomprimierung aktivieren?",
+          "ConfirmBody": "Die Komprimierung fasst unveränderte Zeiträume zu einem neuesten Snapshot zusammen. Zwischen-Snapshots werden dauerhaft verworfen, dies kann nicht rückgängig gemacht werden, und das Verlaufslimit verwirft dadurch früher ältere Daten. Der Baseline-Snapshot wird durch eine eigene Einstellung geschützt. Komprimierung aktivieren?"
+        },
+        "HistoryKeepBaseline": {
+          "Name": "Baseline-Snapshot behalten",
+          "Hint": "(Nur SL) Schützt den Baseline-Snapshot vor Verlaufskomprimierung und Kürzung. Standardmäßig an."
+        },
         "HistoryAutoSnapshot": {
           "Name": "Automatische Vermögens-Snapshots",
           "Hint": "(Nur SL) Während die Welt läuft, erfasst die aktive SL im konfigurierten Intervall einen Snapshot pro Gruppe. Standardmäßig an."
         },
-        "ShowXpGuideline": {
-          "Name": "EP-angepassten Richtwert anzeigen",
-          "Hint": "Fügt eine zweite erwartete Vermögenslinie und Markierung in der Anzeige basierend auf dem durchschnittlichen SC-EP-Fortschritt hinzu. Standardmäßig aus."
-        },
-        "HistoryXpAxis": {
-          "Name": "EP als X-Achse im Verlauf verwenden",
-          "Hint": "Zeichnet den Vermögensverlauf nach Bruchteil der Gruppenstufe statt nach Zeit, wenn Snapshots EP-Daten enthalten. Standardmäßig aus."
+        "HistoryXAxisMode": {
+          "Name": "X-Achsen-Modus des Verlauf-Tabs",
+          "Hint": "Wie die horizontale Achse des Verlaufsdiagramms aufgebaut ist. Sitzungsbewusst staucht Leerlaufpausen zwischen Spielsitzungen, EP zeichnet abgeschlossene Stufen und aktiviert außerdem die EP-Richtwertlinien und EP-Anzeigen, und Datum behält die echte Zeit.",
+          "Date": "Datum (echte Zeit)",
+          "Session": "Sitzungsbewusst",
+          "Xp": "EP (abgeschlossene Stufen)"
         },
         "HistoryAutoInterval": {
           "Name": "Intervall für automatische Snapshots",
@@ -563,23 +577,34 @@
       "Snapshots": "Snapshots",
       "SnapshotsOf": "Snapshots {count} von {limit}",
       "SnapshotsHint": "Das Verlaufslimit kann in den Wealther-Moduleinstellungen geändert werden.",
+      "Compress": "Verlaufskomprimierung",
+      "CompressHint": "Unveränderte Zeiträume auf einen einzelnen, neuesten Snapshot zusammenfassen. Bereits zusammengefasste Einträge können nicht wiederhergestellt werden; die Baseline wird durch eine Moduleinstellung geschützt.",
+      "CompressedToast": "Verlauf komprimiert: {before} → {after} Snapshots.",
+      "OptionSaved": "Verlaufoption gespeichert: {before} → {after} Snapshots.",
+      "OptionSavedNoChange": "Verlaufoption gespeichert; keine gespeicherten Snapshots geändert.",
       "SinceFirst": "Seit Beginn",
       "Latest": "Aktuell",
       "Series": {
         "Total": "Gruppenvermögen",
         "Guideline": "Richtwert",
-        "UsedUp": "Verbrauchtes Vermögen"
+        "UsedUp": "Verbrauchtes Vermögen",
+        "XpGuideline": "EP-angepasster Gruppenrichtwert",
+        "XpMemberGuideline": "EP-angepasster Mitgliedsrichtwert"
       },
       "BandTitle": "Stufe {level} · Richtwert {value}",
       "GuidelineBands": "Graue Linien zeigen den Richtwert für jede Gruppenstufe bei aktueller Gruppengröße.",
-      "XpAxisActive": "X-Achse: EP-Fortschritt (Bruchteil der Stufe).",
+      "XpAxisActive": "X-Achse: EP-Fortschritt (abgeschlossene Stufen; L0 = Beginn von Stufe 1).",
       "XpAxisUnavailable": "X-Achse: keine EP-Daten in diesen Snapshots; stattdessen wird die Zeit angezeigt.",
+      "SessionAxisActive": "X-Achse: Spielsitzungen (Leerlaufpausen gestaucht).",
+      "SessionAxisUnavailable": "X-Achse: keine Sitzungsaktivität erkannt; stattdessen wird die Zeit angezeigt.",
+      "XpGuidelinePoint": "EP-angepasster Gruppenrichtwert bei {xp}/{max} EP: {value} ({level})",
       "LimitReached": "Der Vermögensverlauf hat sein Limit von {limit} Snapshots erreicht. Ältere Snapshots werden verworfen. Das Limit kann in den Wealther-Moduleinstellungen geändert werden.",
       "LimitDiscarded": "Limit des Vermögensverlaufs erreicht: {similar} ähnliche und {oldest} ältere Snapshots verworfen. Das Limit ist {limit} und kann in den Wealther-Moduleinstellungen geändert werden.",
       "Legend": {
         "Main": "Gruppe",
         "Members": "Mitglieder",
         "Categories": "Kategorien",
+        "Guideline": "Richtwert",
         "ToggleGroup": "Klicken, um diese ganze Gruppe ein- oder auszublenden"
       },
       "Table": {

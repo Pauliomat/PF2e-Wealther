@@ -1,5 +1,142 @@
 # Changelog
 
+## 2.52.0
+
+- Removed the XP settings group and its two toggles. XP mode in the History tab x-axis setting now also enables the XP guideline lines and XP figures; the setting is labelled “History tab x-axis mode”.
+
+## 2.51.0
+
+- History compression is more aggressive: an identical run now keeps only its latest snapshot, so two identical snapshots can never sit next to each other.
+
+## 2.50.0
+
+- Members: the extra XP value now shows the difference to the expected wealth per PC at the party's current XP instead of the expected value itself.
+
+## 2.49.0
+
+- History point hover info now shows exact wealth values; only the y-axis helper labels snap to 100 gp, so the XP adjusted member guideline hover is no longer rounded.
+
+## 2.48.0
+
+- The XP adjusted member guideline is now a continuous line with 0.1-level dots, calculated simply as the XP adjusted party guideline divided by party size.
+- Reverted the per-member XP storage added for the previous approach (the Members vs-Guideline cell remains party-average based).
+
+## 2.47.0
+
+- Added the “XP adjusted member guideline” as a second toggleable History line under the same setting as the party guideline.
+- Reverted the Members vs-Guideline cell to the party-average XP value.
+- Moved the compression/snapshot row directly above the snapshot table, with the snapshot count right-aligned.
+
+## 2.46.0
+
+- The History XP guideline line now starts disabled in the legend (the setting can still add it as a toggleable line).
+- Renamed the party XP line to “XP adjusted party guideline”.
+- Added a per-PC “XP adjusted member guideline” in the Members vs-Guideline cells, using each PC’s own XP progress.
+
+## 2.45.0
+
+- The sort-direction button keeps its content width in both the normal and drill-down views.
+
+## 2.44.0
+
+- Reverted the sort-row refactor: the Back to party wealth button is inside the sort controls again, to the right of the sort button.
+- Fixed the vertical jump between normal and drill-down views by removing the chart area's flex gap (which applied only outside drill-downs) and stabilizing the chart section height.
+
+## 2.43.0
+
+- Added a “word width” sort option to the Overview legend, sorting by measured rendered text width instead of character count (with a cached canvas measurement and a length fallback).
+
+## 2.42.0
+
+- The sort-direction and sort-by controls no longer shift when a drill-down adds the Back button: Back now sits outside the sort controls in a shared sort row.
+
+## 2.41.0
+
+- In the Overview headline, only the status hint scales down now, so all other headline text fits without shrinking.
+- The sort-direction and sort-by controls always use the compact, content-width style previously seen in drill-down views.
+
+## 2.40.0
+
+- Reverted the forced Overview box scaling/equal-height change that created large empty areas. Boxes now size to their content again, with the original typography.
+
+## 2.39.0
+
+- History compression is now a native GM setting, off by default. Enabling it - from settings or the History tab - first explains what it changes and requires confirmation.
+- The session-aware x-axis is independent of history compression; its idle-gap wording no longer depends on the compression toggle.
+- The snapshot count is right-aligned in the History info row.
+- Overview layout scaling: the headline stays on one row and scales with the window, the member statistics are more compact, and the first three boxes share a minimum height with a smaller gauge hint.
+
+## 2.38.0
+
+- The reset-settings menu now closes after resetting, so stale values are no longer left on screen.
+
+## 2.37.0
+
+- History: renamed the compression checkbox to “History compression”, added its hover info, moved the x-axis info directly under the grey-lines info, and placed the compression toggle left of the snapshot count.
+- The “idle gaps compressed” wording now only appears when history compression is on.
+- Removed the baseline checkbox from the History tab; baseline protection is now a native GM setting (on by default) with an explanatory hint.
+- Added a toast when a recorded snapshot is compressed.
+
+## 2.36.0
+
+- The continuous XP guideline now stops at the party's current XP progress and no longer extends the History x-axis into the next level.
+
+## 2.35.0
+
+- History now has one x-axis mode setting with three choices: date-based, session-aware (default) and XP-based.
+- Session-aware mode only compresses the axis layout; each snapshot's hover info keeps its real date and time.
+- Replaced the separate session/XP axis checkboxes. The continuous XP guideline still implies XP mode.
+- Kept the Compress and Keep baseline options: they remain GM-only storage controls in the History tab and now rewrite stored history with before/after feedback.
+
+## 2.34.0
+
+- Baseline snapshots now anchor the session-aware History x-axis, so the baseline always appears as the origin even when no players were online at that moment.
+
+## 2.33.0
+
+- Fixed the consumed item log limit appearing under Rune Sharing; every setting now belongs to an explicit group. The companion/used-up attribution settings remain in Party & Members.
+
+## 2.32.0
+
+- History: the x-axis info now sits directly after the grey-lines info in the same row.
+- History compression and baseline toggles now rewrite the stored snapshots and report whether anything changed; turning compression off cannot restore already-merged entries.
+
+## 2.31.0
+
+- Overview: the XP-adjusted expectation is now a headline item right of the status chip with explanatory hover text, plus an expected-at-XP row in the member statistics. The level-spread sentence only appears when there is an actual spread.
+- Members: each vs-Guideline cell shows the expected per-PC value at current XP underneath, with hover text; companion attribution is a single master dropdown instead of a dropdown plus a separate chip.
+- Companion master resolution now also uses PF2e's stored master id and PF2e Toolbelt's shared master link when the native familiar getter is unavailable.
+- History: the x-axis hint sits in the same row as the other info, the dashed-line note is gone, XP guideline point hover shows `x/max XP` and its level, and enabling the continuous XP guideline also ticks the XP-axis setting.
+- Settings: attribute-companion and attribute-used-up moved to Party & Members; guideline boost gained 0.1 steps from ×1 to ×2.
+
+## 2.30.0
+
+- The baseline snapshot is exempt from compression and trimming by default, with a toggle in the History tab.
+- History compression itself is now toggleable in the History tab.
+- Tightened the spacing in the History info row.
+
+## 2.29.0
+
+- Added a session-aware History x-axis, on by default: sessions are detected from wealth changes or enough active players, and long idle gaps are compressed. Lone-GM prep with no wealth change is not a session; a no-loot session with several players is.
+- Snapshots now store the number of active non-GM players to support that detection.
+
+## 2.28.0
+
+- The continuous XP guideline is now independent: enabling it automatically uses the XP axis when XP data is available, without requiring the other XP settings.
+
+## 2.27.0
+
+- The continuous XP guideline now counts completed levels (L0 = start of level 1), so its hover starts at L0 and advances in 0.1 steps.
+- History legend groups are laid out inline and wrap, so the Guideline group sits to the right of Members when there is room.
+
+## 2.26.0
+
+- The continuous XP guideline line is now a normal toggleable entry in the History legend when its setting is enabled.
+
+## 2.25.0
+
+- Added an optional continuous XP guideline line to the History graph, interpolated by XP across fractional levels. It only renders when both the XP-adjusted guideline and History XP x-axis settings are enabled, and its setting is disabled otherwise.
+
 ## 2.24.0
 
 - Moved the XP-adjusted guideline and History XP-axis settings into their own “XP & Progress” settings group.

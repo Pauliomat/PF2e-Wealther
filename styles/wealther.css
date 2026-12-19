@@ -296,7 +296,6 @@ nav.sub-nav a[data-tab] i {
 .wealther-chart-area {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
 }
 
 .wealther-chart-section,
@@ -382,6 +381,10 @@ nav.sub-nav a[data-tab] i {
 }
 
 .wealther-xp-line {
+    flex: 1 0 100%;
+    margin: 0.15rem 0 0;
+    font-size: 0.8em;
+    line-height: 1.3;
     opacity: 0.95;
 }
 
@@ -428,9 +431,20 @@ nav.sub-nav a[data-tab] i {
 /* Headline figures */
 .wealther-headline {
     display: flex;
+    container-type: inline-size;
     gap: 1.5rem;
     flex-wrap: wrap;
     margin: 0;
+}
+
+/* Only the status hint shrinks so the other headline text always fits. */
+.wealther-headline .wealther-status-chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: clamp(0.5rem, 1cqi, 0.8em);
+    padding: 0.15rem 0.45rem;
 }
 
 .wealther-headline-item {
@@ -570,6 +584,22 @@ nav.sub-nav a[data-tab] i {
     align-items: center;
     flex-wrap: wrap;
     margin: 0;
+}
+
+/* Keep the controls below the chart at a stable vertical position between
+   the normal view and drill-downs. */
+@media (min-width: 560px) {
+    .wealther-chart-section {
+        height: 16.5rem;
+        min-height: 16.5rem;
+        max-height: 16.5rem;
+        overflow: hidden;
+    }
+
+    .wealther-chart-section .wealther-legend {
+        max-height: 100%;
+        overflow-y: auto;
+    }
 }
 
 .wealther-donut {
@@ -926,6 +956,20 @@ nav.sub-nav a[data-tab] i {
     font-weight: 600;
 }
 
+.wealther-member-dev {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+}
+
+.wealther-member-dev-xp {
+    font-size: 0.7em;
+    font-weight: 400;
+    opacity: 0.65;
+    white-space: nowrap;
+}
+
 .wealther-member-dist {
     min-width: 0;
 }
@@ -1046,6 +1090,9 @@ body.wealther-col-resizing {
 .wealther-sort-controls {
     --wealther-sort-control-height: 1.7rem;
     display: inline-flex;
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: 100%;
     align-items: center;
     gap: 0.3rem;
 }
@@ -1054,6 +1101,8 @@ body.wealther-col-resizing {
 .wealther-sort-controls select,
 .wealther-sort-controls .wealther-back-button {
     display: inline-flex;
+    flex: 0 0 auto;
+    width: auto;
     align-items: center;
     box-sizing: border-box;
     height: var(--wealther-sort-control-height);
@@ -1071,9 +1120,17 @@ body.wealther-col-resizing {
     white-space: nowrap;
 }
 
+
+
 .wealther-chart-area > .wealther-sort-controls,
 .wealther-drilldown > .wealther-sort-controls {
     margin: 0.35rem 0 0.75rem;
+}
+
+.wealther-chart-area > .wealther-sort-controls {
+    align-self: flex-start;
+    width: max-content;
+    max-width: 100%;
 }
 
 .wealther-sort-controls select {
@@ -2125,10 +2182,38 @@ body.wealther-col-resizing {
 
 .wealther-history-hint-row {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+}
+
+.wealther-history-hint-options {
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
+    gap: 0.6rem;
+    width: 100%;
+    margin-top: 0.15rem;
+}
+
+.wealther-history-snapshots {
+    margin-left: auto;
+}
+
+.wealther-history-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.8em;
+    opacity: 0.8;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.wealther-history-option input {
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: 0;
 }
 
 .wealther-history-hint-row .wealther-note {
@@ -2137,8 +2222,10 @@ body.wealther-col-resizing {
 
 .wealther-history-legend {
     display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.2rem 1rem;
     font-size: 0.8em;
 }
 

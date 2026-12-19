@@ -40,7 +40,7 @@ function toNumber(value) {
  * @param {object} entry
  * @returns {string}
  */
-function snapshotSignature(entry) {
+function snapshotSignature(entry, keepBaseline = true) {
     const members = (entry.members ?? [])
         .map(([uuid, copper]) => `${uuid}:${copper}`)
         .sort()
@@ -58,31 +58,27 @@ function snapshotSignature(entry) {
         entry.currency,
         members,
         categories,
-        entry.baseline ? "B" : "",
+        keepBaseline && entry.baseline ? "B" : "",
         entry.xp ? `${entry.xp.f}:${entry.xp.v}:${entry.xp.m}` : "",
+        // Coarse player-count bucket: keeps no-loot sessions without churn.
+        Math.min(entry.players ?? 0, 3),
     ].join("|");
 }
 
 /**
- * Collapse runs of identical snapshots to their first and last entry, so an
- * unchanged period costs at most two points instead of one per interval.
+ * Collapse runs of identical snapshots to one entry (the latest of the run),
+ * so an unchanged period never leaves two identical points in a row.
  * @param {Array<object>} entries Sorted oldest first
  * @returns {Array<object>}
  */
-export function compressHistory(entries) {
+export function compressHistory(entries, { keepBaseline = true } = {}) {
     const result = [];
     for (const entry of entries) {
         const last = result.at(-1);
-        if (!last || snapshotSignature(last) !== snapshotSignature(entry)) {
-            result.push(entry);
-            continue;
-        }
-        const beforeLast = result.at(-2);
-        if (beforeLast && snapshotSignature(beforeLast) === snapshotSignature(last)) {
-            // The run already has a first and a last: move the last forward.
+        if (last && snapshotSignature(last, keepBaseline) === snapshotSignature(entry, keepBaseline)) {
+            // Replace the previous point so the run keeps its latest time.
             result[result.length - 1] = entry;
         } else {
-            // Second entry of a run: keep both endpoints.
             result.push(entry);
         }
     }
@@ -118,19 +114,25 @@ function isSameish(a, b) {
  * @param {number} limit
  * @returns {{ entries: Array<object>, removedSameish: number, removedOldest: number }}
  */
-export function trimHistory(entries, limit) {
+export function trimHistory(entries, limit, { keepBaseline = true, sameish = true } = {}) {
     let list = [...entries];
     let removedSameish = 0;
 
     let changed = true;
-    while (list.length > limit && changed) {
+    while (sameish && list.length > limit && changed) {
         changed = false;
         const next = [];
         for (let index = 0; index < list.length; index++) {
             const entry = list[index];
             const previous = next.at(-1);
             const following = list[index + 1];
-            if (previous && following && isSameish(previous, entry) && isSameish(entry, following)) {
+            if (
+                previous &&
+                following &&
+                isSameish(previous, entry) &&
+                isSameish(entry, following) &&
+                !(keepBaseline && entry.baseline)
+            ) {
                 removedSameish++;
                 changed = true;
                 continue;
@@ -140,13 +142,24 @@ export function trimHistory(entries, limit) {
         list = next;
     }
 
-    const removedOldest = Math.max(0, list.length - limit);
-    if (removedOldest > 0) {
-        // Keep the oldest entry as a baseline and the newest entries; the
-        // entries after the oldest are removed one by one.
-        list = limit <= 1 ? list.slice(0, 1) : [list[0], ...list.slice(-(limit - 1))];
+    const beforeAgeTrim = list.length;
+    while (list.length > limit) {
+        // Keep the oldest entry and any baseline entries; remove the next
+        // unprotected entry one at a time.
+        let index = -1;
+        for (let candidate = 1; candidate < list.length - 1; candidate++) {
+            if (keepBaseline && list[candidate].baseline) continue;
+            index = candidate;
+            break;
+        }
+        if (index === -1) break;
+        list.splice(index, 1);
     }
-    return { entries: list, removedSameish, removedOldest };
+    if (list.length > limit) {
+        // More protected entries than the limit allows: keep the newest.
+        list = list.slice(-limit);
+    }
+    return { entries: list, removedSameish, removedOldest: beforeAgeTrim - list.length };
 }
 
 /** Last limit at which a party was warned, so the "reached" warning is once. */
@@ -221,6 +234,7 @@ function readHistoryUncapped(party) {
                       )
                     : {},
             baseline: entry.baseline === true,
+            players: toNumber(entry.players),
             xp:
                 entry.xp && typeof entry.xp === "object"
                     ? {
@@ -232,7 +246,19 @@ function readHistoryUncapped(party) {
         });
     }
     entries.sort((a, b) => a.t - b.t);
-    return compressHistory(entries);
+    return entries;
+}
+
+/**
+ * Per-party history display/storage options from flags.
+ * @param {ActorPF2e} party
+ * @returns {{ compress: boolean, keepBaseline: boolean }}
+ */
+export function historyOptions(_party) {
+    return {
+        compress: setting(SETTING.historyCompress) === true,
+        keepBaseline: setting(SETTING.historyKeepBaseline) !== false,
+    };
 }
 
 /**
@@ -241,7 +267,80 @@ function readHistoryUncapped(party) {
  * @returns {Array<object>}
  */
 export function readHistory(party) {
-    return trimHistory(readHistoryUncapped(party), historyLimit()).entries;
+    const { compress, keepBaseline } = historyOptions(party);
+    let entries = readHistoryUncapped(party);
+    if (compress) entries = compressHistory(entries, { keepBaseline });
+    return trimHistory(entries, historyLimit(), { keepBaseline, sameish: compress }).entries;
+}
+
+/**
+ * Re-apply the current compression/baseline options to stored history.
+ * Turning compression off cannot restore already-merged entries.
+ * @param {ActorPF2e} party
+ * @returns {Promise<Array<object>>}
+ */
+export async function rewriteHistory(party) {
+    const { compress, keepBaseline } = historyOptions(party);
+    let entries = readHistoryUncapped(party);
+    if (compress) entries = compressHistory(entries, { keepBaseline });
+    const { entries: trimmed } = trimHistory(entries, historyLimit(), {
+        keepBaseline,
+        sameish: compress,
+    });
+    if (trimmed.length > 0) await party.setFlag(FLAG_SCOPE, HISTORY_KEY, trimmed);
+    else await party.unsetFlag(FLAG_SCOPE, HISTORY_KEY);
+    return trimmed;
+}
+
+/**
+ * Group history into play sessions.
+ *
+ * A snapshot is "active" when party wealth changed or enough non-GM players
+ * were online. Active snapshots more than `gapMs` apart start a new session;
+ * inactive snapshots between them are kept in the session span. This means a
+ * lone GM preparing without changing wealth is not a session, while a session
+ * with several players but no loot still is.
+ *
+ * @param {Array<object>} history Sorted oldest first
+ * @param {{ gapMs?: number, minPlayers?: number }} [options]
+ * @returns {Array<{ start: number, end: number, entries: Array<object> }>}
+ */
+export function buildSessions(history, { gapMs = 12 * 3_600_000, minPlayers = 2 } = {}) {
+    if (!Array.isArray(history) || history.length === 0) return [];
+    const wealthChanged = (a, b) =>
+        a.total !== b.total || a.used !== b.used || a.currency !== b.currency;
+
+    const active = [];
+    for (let index = 0; index < history.length; index++) {
+        const entry = history[index];
+        const previous = history[index - 1];
+        const enoughPlayers = (entry.players ?? 0) >= minPlayers;
+        // The baseline is the natural origin and always anchors a session,
+        // even when nobody was online yet.
+        const isBaseline = entry.baseline === true;
+        if (isBaseline || enoughPlayers || (previous && wealthChanged(previous, entry))) {
+            active.push(index);
+        }
+    }
+    if (active.length === 0) return [];
+
+    const groups = [[active[0]]];
+    for (let index = 1; index < active.length; index++) {
+        const current = history[active[index]];
+        const previous = history[active[index - 1]];
+        if (current.t - previous.t > gapMs) groups.push([active[index]]);
+        else groups.at(-1).push(active[index]);
+    }
+
+    return groups.map((indices) => {
+        const start = history[indices[0]].t;
+        const end = history[indices.at(-1)].t;
+        return {
+            start,
+            end,
+            entries: history.filter((entry) => entry.t >= start && entry.t <= end),
+        };
+    });
 }
 
 /**
@@ -259,6 +358,7 @@ export function snapshotFromData(data, timestamp = Date.now()) {
         expected: toNumber(data.expectedCopper),
         used: toNumber(data.usedUpCopper),
         currency: toNumber(data.currencyCopper),
+        players: Math.max(0, [...(game.users ?? [])].filter((user) => user.active && !user.isGM).length),
         xp: data.xp?.tracked
             ? {
                   f: toNumber(data.xp.fractionalLevel),
@@ -311,6 +411,7 @@ export function baselineSnapshot(partySize, timestamp = Date.now(), memberUuids 
         expected: copper,
         used: 0,
         currency: copper,
+        players: 0,
         members,
         // Include every category (even empty ones) so all category lines
         // start at the baseline.
@@ -330,6 +431,7 @@ export function baselineSnapshot(partySize, timestamp = Date.now(), memberUuids 
  */
 export async function addSnapshot(party, snapshot) {
     const limit = historyLimit();
+    const { compress, keepBaseline } = historyOptions(party);
     const history = readHistoryUncapped(party);
     if (history.length === 0 && snapshot.baseline !== true) {
         history.push(
@@ -344,8 +446,21 @@ export async function addSnapshot(party, snapshot) {
     if (last && last.t === snapshot.t) history[history.length - 1] = snapshot;
     else history.push(snapshot);
 
-    const compressed = compressHistory(history.sort((a, b) => a.t - b.t));
-    const { entries, removedSameish, removedOldest } = trimHistory(compressed, limit);
+    const sorted = history.sort((a, b) => a.t - b.t);
+    const beforeCompression = sorted.length;
+    const compressed = compress ? compressHistory(sorted, { keepBaseline }) : sorted;
+    if (compress && compressed.length < beforeCompression) {
+        ui.notifications?.info(
+            game.i18n.format("WEALther.History.CompressedToast", {
+                before: beforeCompression,
+                after: compressed.length,
+            }),
+        );
+    }
+    const { entries, removedSameish, removedOldest } = trimHistory(compressed, limit, {
+        keepBaseline,
+        sameish: compress,
+    });
     warnHistoryLimit(party, limit, {
         removedSameish,
         removedOldest,
@@ -364,7 +479,8 @@ export async function addSnapshot(party, snapshot) {
  * @returns {Promise<Array<object>>}
  */
 export async function updateBaseline(party, partySize, memberUuids) {
-    const history = readHistoryUncapped(party);
+    const { compress, keepBaseline } = historyOptions(party);
+    let history = readHistoryUncapped(party);
     const existing = history.find((entry) => entry.baseline);
     const timestamp =
         existing?.t ?? (history.length > 0 ? Math.min(Date.now(), history[0].t - 3_600_000) : Date.now());
@@ -373,7 +489,8 @@ export async function updateBaseline(party, partySize, memberUuids) {
     else history.push(baseline);
 
     history.sort((a, b) => a.t - b.t);
-    const { entries } = trimHistory(history, historyLimit());
+    if (compress) history = compressHistory(history, { keepBaseline });
+    const { entries } = trimHistory(history, historyLimit(), { keepBaseline, sameish: compress });
     await party.setFlag(FLAG_SCOPE, HISTORY_KEY, entries);
     return entries;
 }
@@ -399,7 +516,8 @@ export async function removeSnapshot(party, timestamp) {
  * @returns {Promise<Array<object>>}
  */
 export async function updateSnapshotTimestamp(party, timestamp, nextTimestamp) {
-    const history = readHistoryUncapped(party);
+    const { compress, keepBaseline } = historyOptions(party);
+    let history = readHistoryUncapped(party);
     const entry = history.find((item) => item.t === timestamp);
     let target = Number(nextTimestamp);
     if (!entry || !Number.isFinite(target)) return history;
@@ -410,7 +528,8 @@ export async function updateSnapshotTimestamp(party, timestamp, nextTimestamp) {
     entry.t = target;
 
     history.sort((a, b) => a.t - b.t);
-    const { entries } = trimHistory(history, historyLimit());
+    if (compress) history = compressHistory(history, { keepBaseline });
+    const { entries } = trimHistory(history, historyLimit(), { keepBaseline, sameish: compress });
     await party.setFlag(FLAG_SCOPE, HISTORY_KEY, entries);
     return entries;
 }
