@@ -13,6 +13,7 @@
  *   currency listed in the "Currency per Additional PC" column.
  */
 
+import { displayUnitsPerGp } from "./constants.mjs";
 import { evaluateFormula } from "./formula.mjs";
 
 /** @typedef {{ level: number, total: number, currency: number, perAdditionalPc: number, permanents: Record<number, number>, consumables: Record<number, number> }} TreasureRow */
@@ -133,6 +134,8 @@ export function expectedPartyWealth(
     const multiplier = Math.min(10, Math.max(0, Number(boost) || 1));
     const startValue = STARTING_WEALTH_PER_PC * size;
     const tableValues = calculationMode === "table" ? parseGuidelineTable(table) : null;
+    // Custom tables and formulas use the shown currency (credits in Starfinder 2e).
+    const unitsPerGp = displayUnitsPerGp();
 
     /**
      * Value of one level's treasure for this party size.
@@ -149,23 +152,25 @@ export function expectedPartyWealth(
                 break;
             case "formula": {
                 const evaluated = evaluateFormula(formula, {
-                    total: treasure.total,
+                    total: treasure.total * unitsPerGp,
                     partySize: size,
                     level: currentLevel,
-                    currency: treasure.currency,
-                    perAdditionalPc: treasure.perAdditionalPc,
+                    currency: treasure.currency * unitsPerGp,
+                    perAdditionalPc: treasure.perAdditionalPc * unitsPerGp,
                     paizo:
-                        treasure.total +
-                        Math.max(0, size - BASE_PARTY_SIZE) * treasure.perAdditionalPc,
-                    scaled: (treasure.total / BASE_PARTY_SIZE) * size,
-                    base: treasure.total,
+                        (treasure.total +
+                            Math.max(0, size - BASE_PARTY_SIZE) * treasure.perAdditionalPc) *
+                        unitsPerGp,
+                    scaled: (treasure.total / BASE_PARTY_SIZE) * size * unitsPerGp,
+                    base: treasure.total * unitsPerGp,
                 });
                 // Invalid/empty formulas fall back to the proportional value.
-                value = evaluated === null ? (treasure.total / BASE_PARTY_SIZE) * size : evaluated;
+                value =
+                    evaluated === null ? (treasure.total / BASE_PARTY_SIZE) * size : evaluated / unitsPerGp;
                 break;
             }
             case "table":
-                value = tableValues?.[currentLevel - 1] ?? 0;
+                value = (tableValues?.[currentLevel - 1] ?? 0) / unitsPerGp;
                 break;
             default:
                 value = treasure.total + Math.max(0, size - BASE_PARTY_SIZE) * treasure.perAdditionalPc;

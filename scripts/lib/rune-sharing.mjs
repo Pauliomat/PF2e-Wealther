@@ -7,7 +7,7 @@
  *   owned item onto another at runtime.
  */
 
-import { escapeHtml, L } from "./constants.mjs";
+import { escapeHtml, isSupportedSystem, L } from "./constants.mjs";
 import { setting, SETTING } from "./settings.mjs";
 
 /** Known rune-sharing items, by slug. */
@@ -71,7 +71,7 @@ function toElement(html) {
  */
 export function onRenderItemSheet(app, html) {
     try {
-        if (game.system.id !== "pf2e") return;
+        if (!isSupportedSystem()) return;
         if (!game.user?.isGM) return;
         if (!setting(SETTING.runeSharingNotes)) return;
         const item = app.item ?? app.document;

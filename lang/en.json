@@ -570,11 +570,42 @@
       "TooltipPercent": "Sell 1× {name} for {value} ({percent}% of its {original} value). Alt+click to sell all {count}.",
       "Error": "Could not sell that item."
     },
+    "SF2e": {
+      "Overview": {
+        "Note": "Guideline from <em>Starfinder GM Core p. 58: Party Treasure by Level</em>, accumulated from level 0 (150 credits per PC) through the party's level. Each level adds the table's Total Value for four PCs plus the listed Currency per Additional PC for every extra PC (Paizo), or the Total Value scaled to the party size (total ÷ 4 × party size, homebrew). The extra permanent item and consumables are not valued separately.",
+        "Stats": {
+          "CurrencyGpNote": "in credits"
+        },
+        "Formula": {
+          "CustomRow": "Level {level}: {value} credits",
+          "Base": "150 credits × Party Size ({size})",
+          "PaizoRow": "Level {level}: Total Value ({total} credits) + max(0, Party Size ({size}) − 4) × Currency per Additional PC ({extra} credits) = {value} credits",
+          "HomebrewRow": "Level {level}: Total Value ({total} credits) ÷ 4 × Party Size ({size}) = {value} credits"
+        }
+      },
+      "Settings": {
+        "Module": {
+          "GuidelineTable": {
+            "Name": "Custom guideline table",
+            "Hint": "(GM only) Comma-separated credits per level, level 1 first. Example normal 4-PC table: 1750, 3000, 5000, 8500, 13500, 20000, 29000, 40000, 57000, 80000, 115000, 165000, 250000, 365000, 545000, 825000, 1280000, 2080000, 3550000, 4900000"
+          },
+          "TargetWealthOverride": {
+            "Name": "Target party wealth override (credits)",
+            "Hint": "(GM only) Compare against this fixed credits value instead of the treasure-table guideline. 0 = use the guideline."
+          },
+          "UsedUpWealth": {
+            "Name": "Used-up wealth (credits)",
+            "Hint": "(GM only) Wealth the party already consumed, sold or otherwise burned (drunk potions, used scrolls, …). Shown as its own statistic in the Overview."
+          }
+        }
+      }
+    },
     "Currency": {
       "PP": "pp",
       "GP": "gp",
       "SP": "sp",
-      "CP": "cp"
+      "CP": "cp",
+      "Credits": "₡"
     }
   }
 }

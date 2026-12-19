@@ -235,12 +235,16 @@ await game.pf2eWealther.resetConsumedWealth(partyActor);
 
 - Foundry VTT **v14** (verified 14.371)
 - Pathfinder Second Edition system **v7+** (rune-property names are handled for 7.x and 8.x)
+- Starfinder Second Edition system (verified 1.7.2): values are shown and entered in credits; rune sharing has no effect there
 - Languages: English and German
 - Optional integration with **Marks Mod** (`marks-mods`) since one feature (stash selling) overlaps
 
 ## Credits
 
+- Created by [Paulomat](https://github.com/Pauliomat), who wrote the module and nearly all of its features.
+- Starfinder 2e support by [0utrider](https://github.com/0utrider/outpost).
 - Treasure tables: *Pathfinder Roleplaying Game GM Core*, p. 59 (Table 10-9) and p. 61.
+- Starfinder treasure tables: *Starfinder GM Core*, p. 58 (Party Treasure by Level).
 - Built against the open-source PF2e system APIs (`actor.inventory`, `item.assetValue`, party actors, rule elements).
 
 ## License
