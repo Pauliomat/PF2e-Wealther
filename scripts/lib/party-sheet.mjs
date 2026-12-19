@@ -10,7 +10,7 @@
  */
 
 import { buildDashboard } from "./dashboard.mjs";
-import { escapeHtml, L, partySheetTabIcon } from "./constants.mjs";
+import { escapeHtml, isSupportedSystem, L, partySheetTabIcon } from "./constants.mjs";
 import { FLAG_SCOPE } from "./wealth.mjs";
 import { registerView, unregisterView } from "./registry.mjs";
 import { MODULE_ID, setting, SETTING } from "./settings.mjs";
@@ -24,7 +24,7 @@ const viewRegistrations = new WeakMap();
  * @param {HTMLElement|{ 0: HTMLElement }} html Rendered sheet (element or jQuery-like)
  */
 export function onRenderActorSheet(app, html) {
-    if (game.system.id !== "pf2e") return;
+    if (!isSupportedSystem()) return;
     const actor = app.actor ?? app.document;
     if (!actor || actor.type !== "party") return;
     // Mirror the party sheet's own overview-tab gating

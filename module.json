@@ -20,6 +20,10 @@
         "compatibility": {
           "minimum": "7.0.0"
         }
+      },
+      {
+        "id": "sf2e",
+        "type": "system"
       }
     ]
   },

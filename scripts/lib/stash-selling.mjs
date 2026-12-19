@@ -11,7 +11,7 @@
  * disabled in Foundry's settings.
  */
 
-import { F, formatCopperAsGp, L } from "./constants.mjs";
+import { F, formatCopperAsGp, isSupportedSystem, L } from "./constants.mjs";
 import {
     consumeSettingHighlight,
     injectSettingsGroupHeaders,
@@ -282,7 +282,7 @@ function observeStashRerenders(app, root) {
  * @param {HTMLElement|{ 0: HTMLElement }} html
  */
 export function onRenderPartyStash(app, html) {
-    if (game.system.id !== "pf2e") return;
+    if (!isSupportedSystem()) return;
     const actor = app.actor ?? app.document;
     if (!actor || actor.type !== "party") return;
     const root = html instanceof HTMLElement ? html : html?.[0];

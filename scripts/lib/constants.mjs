@@ -1,5 +1,13 @@
 /** Shared constants, color scales, and formatting helpers for Wealther. */
 
+/** Game systems Wealther runs on. Starfinder 2e shares the PF2e codebase. */
+export const SUPPORTED_SYSTEMS = Object.freeze(["pf2e", "sf2e"]);
+
+/** Whether the active game system is one Wealther supports. */
+export function isSupportedSystem() {
+    return SUPPORTED_SYSTEMS.includes(game.system?.id);
+}
+
 /** Default maximum of the budget gauge, as a ratio of the guideline (250%). */
 export const DEFAULT_GAUGE_MAX_RATIO = 2.5;
 

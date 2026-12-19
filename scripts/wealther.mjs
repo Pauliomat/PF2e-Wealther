@@ -6,6 +6,7 @@
  * "Party Treasure by Level" guideline (Table 10-9, GM Core p. 59).
  */
 
+import { isSupportedSystem } from "./lib/constants.mjs";
 import { onRenderActorSheet } from "./lib/party-sheet.mjs";
 import { refreshPartyViews } from "./lib/registry.mjs";
 import { WealtherApp } from "./apps/wealther-app.mjs";
@@ -194,13 +195,13 @@ Hooks.on("renderApplicationV2", (app, element) => {
 
 // Refresh open dashboards when the party itself or any of its members change
 Hooks.on("updateActor", (actor) => {
-    if (game.system.id !== "pf2e") return;
+    if (!isSupportedSystem()) return;
     for (const party of affectedParties(actor)) scheduleRefresh(party.uuid);
 });
 
 // Item changes (including the per-item "not counted" flag) also affect wealth
 const refreshForItem = (item) => {
-    if (game.system.id !== "pf2e") return;
+    if (!isSupportedSystem()) return;
     const actor = item?.actor;
     if (!actor) return;
     for (const party of affectedParties(actor)) scheduleRefresh(party.uuid);
@@ -217,7 +218,7 @@ function refreshAfterSettingsChange() {
     if (settingsRefreshTimer !== null) clearTimeout(settingsRefreshTimer);
     settingsRefreshTimer = setTimeout(() => {
         settingsRefreshTimer = null;
-        if (game.system.id !== "pf2e") return;
+        if (!isSupportedSystem()) return;
         for (const actor of game.actors ?? []) {
             if (actor.type === "party") scheduleRefresh(actor.uuid);
         }
@@ -238,7 +239,7 @@ Hooks.on("clientSettingChanged", (key) => {
 
 // Clean up views and windows when a party (or a member) is deleted
 Hooks.on("deleteActor", (actor) => {
-    if (game.system.id !== "pf2e") return;
+    if (!isSupportedSystem()) return;
     for (const party of affectedParties(actor)) scheduleRefresh(party.uuid);
     if (actor?.type === "party") {
         for (const app of [...wealtherApps]) {

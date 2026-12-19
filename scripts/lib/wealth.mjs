@@ -73,8 +73,9 @@ export function isItemCountable(item) {
 }
 
 /**
- * Convert a PF2e price object into copper.
- * @param {{ value?: { pp?: number, gp?: number, sp?: number, cp?: number } }|{ pp?: number, gp?: number, sp?: number, cp?: number }|null} price
+ * Convert a PF2e price object into copper. Starfinder 2e prices may also carry
+ * credits and UPBs, each worth one silver piece.
+ * @param {{ value?: { pp?: number, gp?: number, sp?: number, cp?: number, credits?: number, upb?: number } }|{ pp?: number, gp?: number, sp?: number, cp?: number, credits?: number, upb?: number }|null} price
  * @returns {number}
  */
 export function priceToCopper(price) {
@@ -83,6 +84,8 @@ export function priceToCopper(price) {
         (Number(value.pp) || 0) * 1000 +
         (Number(value.gp) || 0) * 100 +
         (Number(value.sp) || 0) * 10 +
+        (Number(value.credits) || 0) * 10 +
+        (Number(value.upb) || 0) * 10 +
         (Number(value.cp) || 0)
     );
 }
