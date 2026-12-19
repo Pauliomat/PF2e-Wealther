@@ -173,7 +173,6 @@ const GM_ONLY_SETTINGS = new Set([
 
 /** Settings whose name or hint names gp, with `WEALther.SF2e.*` versions in credits. */
 const CREDIT_LABEL_SETTINGS = new Set([
-    SETTING.currencyInGp,
     SETTING.guidelineTable,
     SETTING.targetWealthOverride,
     SETTING.usedUpWealth,
@@ -780,6 +779,8 @@ export function registerSettings() {
             config: true,
             ...data,
             ...labels,
+            // Currency is always credits in Starfinder 2e, so the gp toggle has nothing to do.
+            ...(usesCredits() && key === SETTING.currencyInGp ? { config: false } : {}),
             onChange: (value) => {
                 invalidateSettingCache();
                 Hooks.callAll("wealtherSettingChanged", key, value);
