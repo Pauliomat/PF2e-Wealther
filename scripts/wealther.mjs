@@ -114,7 +114,7 @@ Hooks.once("init", () => {
 
     /** @type {object} Public module API */
     const api = {
-        version: "2.52.0",
+        version: "2.23.0",
         apps: wealtherApps,
 
         /**
