@@ -59,6 +59,7 @@ import {
 } from "./wealth.mjs";
 import {
     confirmHistoryCompression,
+    historyXAxisMode,
     MODULE_ID,
     requestSettingHighlight,
     setting,
@@ -388,7 +389,7 @@ export function buildDashboard(party, context = {}) {
         const showGuideline = isGM || !setting(SETTING.hideGuidelineFromPlayers);
         const showXp =
             showGuideline &&
-            setting(SETTING.historyXAxisMode) === "xp" &&
+            historyXAxisMode() === "xp" &&
             data.xp?.tracked === true &&
             Number.isFinite(data.xp.expectedCopper);
 
@@ -1642,7 +1643,7 @@ export function buildDashboard(party, context = {}) {
             const xpPerPc = data.xp?.tracked
                 ? data.xp.expectedCopper / Math.max(1, data.partySize)
                 : null;
-            const showXp = setting(SETTING.historyXAxisMode) === "xp" && xpPerPc !== null;
+            const showXp = historyXAxisMode() === "xp" && xpPerPc !== null;
             const xpDelta = xpPerPc === null ? 0 : shownCopper - xpPerPc;
             const xpDeltaLabel = `${xpDelta >= 0 ? "+" : "-"}${formatCopperAsGp(
                 Math.abs(xpDelta),
@@ -1932,8 +1933,7 @@ export function buildDashboard(party, context = {}) {
         const history = readHistory(party);
         const historyPrefs = historyOptions(party);
         const xpAxisAvailable = history.some((entry) => entry.xp?.m > 0);
-        const storedMode = setting(SETTING.historyXAxisMode);
-        const axisMode = ["date", "session", "xp"].includes(storedMode) ? storedMode : "session";
+        const axisMode = historyXAxisMode();
         // The continuous XP guideline needs the XP axis, so it implies it.
         const xpRequested = axisMode === "xp";
         const useXpAxis = xpRequested && xpAxisAvailable;

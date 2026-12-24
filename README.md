@@ -79,7 +79,7 @@ The party's ratio is `(party wealth [+ used-up wealth if enabled]) ÷ guideline`
 - Adds a **Wealth** tab to the PF2e party sheet (GMs always; players when *Metagame → Party Stats* is enabled).
 - Optional coin icon on the Wealth tab and matching icons on the system's own tabs (Overview, Exploration, Stash, …).
 - Uses the party sheet's native tab styling.
-- Standalone window and macro API: `game.pf2eWealther.open()`, `openItems()`, `compute()`, `refresh()` and `resetConsumedWealth()`.
+- Standalone window and macro API: windows/tabs, wealth and guideline helpers, history management, consumable tracking, stash selling, settings access and formatting helpers (`game.pf2eWealther`).
 
 ### Wealth tracking
 
@@ -217,28 +217,79 @@ game.pf2eWealther.openItems(partyActor);     // open directly on the Items tab
 
 ### Macro API
 
-Every method accepts a party actor, a member actor, a UUID, or nothing (first party in the world):
+Module features are available under `game.pf2eWealther` (also `game.modules.get("pf2e-wealther").api`). Party-target methods accept a party actor, a member actor, a UUID, or nothing (first party in the world); actor-target methods accept an actor or UUID.
 
 ```js
-// Compute the full wealth picture without opening a window
+// Parties and standalone windows
+game.pf2eWealther.parties();                 // all party actors
+game.pf2eWealther.getParty(partyActor);      // resolve a flexible target to its party
+game.pf2eWealther.getActor(characterActor);  // resolve an actor or UUID
+game.pf2eWealther.open(partyActor);          // overview tab
+game.pf2eWealther.open(partyActor, "history");
+game.pf2eWealther.openOverview(partyActor);
+game.pf2eWealther.openMembers(partyActor);
+game.pf2eWealther.openItems(partyActor);
+game.pf2eWealther.openHistory(partyActor);
+await game.pf2eWealther.closeAll(partyActor); // omit target to close every window
+
+// Wealth, options and guideline tables
 const data = game.pf2eWealther.compute(partyActor);
-console.log(data.totalCopper, data.ratio, data.members);
-
-// Compute only the summary (skip building item rows)
 const summary = game.pf2eWealther.compute(partyActor, { includeItems: false });
-
-// Force every open Wealther view of that party to refresh now
+const actorWealth = game.pf2eWealther.computeActor(characterActor);
+const options = game.pf2eWealther.options(partyActor);
+const expected = game.pf2eWealther.expected(5, 4, { mode: "paizo" });
+const row = game.pf2eWealther.treasure(5);
 game.pf2eWealther.refresh(partyActor);
 
-// Clear automatically tracked consumable wealth for the party
+// History snapshots and sessions
+const entries = game.pf2eWealther.history.get(partyActor);
+const sessions = game.pf2eWealther.history.sessions(partyActor);
+const snapshot = game.pf2eWealther.history.snapshot(partyActor); // build, do not save
+await game.pf2eWealther.history.record(partyActor);              // save current snapshot
+await game.pf2eWealther.history.baseline(partyActor, { partySize: 4 });
+await game.pf2eWealther.history.move(partyActor, oldTimestamp, newTimestamp);
+await game.pf2eWealther.history.remove(partyActor, timestamp);
+await game.pf2eWealther.history.rewrite(partyActor); // apply compression/baseline settings
+await game.pf2eWealther.history.clear(partyActor);
+game.pf2eWealther.history.limit();
+game.pf2eWealther.history.options(partyActor);
+
+// Used-up wealth and consumable log
+const log = game.pf2eWealther.consumables.log(partyActor); // entries include ownerUuid
+const actorLog = game.pf2eWealther.consumables.actorLog(characterActor);
+const trackedCopper = game.pf2eWealther.consumables.tracked(partyActor);
+const usedUpCopper = game.pf2eWealther.consumables.total(partyActor);
+await game.pf2eWealther.consumables.undo(partyActor, log[0].id, log[0].ownerUuid);
+await game.pf2eWealther.consumables.delete(partyActor, log[0].id, log[0].ownerUuid);
+await game.pf2eWealther.consumables.reset(partyActor);
 await game.pf2eWealther.resetConsumedWealth(partyActor);
+await game.pf2eWealther.resetConsumedWealth(partyActor, { actorUuid: characterActor.uuid });
+game.pf2eWealther.consumables.limit();
+
+// Party stash selling
+game.pf2eWealther.stash.enabled();
+game.pf2eWealther.stash.salePercent(item);
+await game.pf2eWealther.stash.sell(partyActor, itemId, true); // true sells the whole stack
+
+// Module settings (Foundry still enforces world/GM permission)
+game.pf2eWealther.settings.all();
+game.pf2eWealther.settings.get("historyMaxEntries");
+await game.pf2eWealther.settings.set("historyMaxEntries", 300);
+await game.pf2eWealther.settings.reset("historyMaxEntries");
+game.pf2eWealther.settings.default("historyMaxEntries");
+game.pf2eWealther.settings.isGMOnly("historyMaxEntries");
+
+// Items and currency formatting
+game.pf2eWealther.items.isRuneSharingItem(item);
+game.pf2eWealther.format.copperAsGp(123456);
+game.pf2eWealther.format.copper(123456);
+game.pf2eWealther.format.coins(123456);
 ```
 
 ## Compatibility
 
 - Foundry VTT **v14** (verified 14.371)
 - Pathfinder Second Edition system **v7+** (rune-property names are handled for 7.x and 8.x)
-- Starfinder Second Edition system (shares the PF2e codebase; currency is displayed in credits)
 - Starfinder Second Edition system (verified 1.7.2): values are shown and entered in credits; rune sharing has no effect there
 - Languages: English and German
 - Optional integration with **Marks Mod** (`marks-mods`) since one feature (stash selling) overlaps

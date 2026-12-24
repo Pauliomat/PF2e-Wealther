@@ -493,7 +493,7 @@
           "Name": "X-Achsen-Modus des Verlauf-Tabs",
           "Hint": "Wie die horizontale Achse des Verlaufsdiagramms aufgebaut ist. Sitzungsbewusst staucht Leerlaufpausen zwischen Spielsitzungen, EP zeichnet abgeschlossene Stufen und aktiviert außerdem die EP-Richtwertlinien und EP-Anzeigen, und Datum behält die echte Zeit.",
           "Date": "Datum (echte Zeit)",
-          "Session": "Sitzungsbewusst",
+          "Session": "Sitzungsbewusst (Standard)",
           "Xp": "EP (abgeschlossene Stufen)"
         },
         "HistoryAutoInterval": {

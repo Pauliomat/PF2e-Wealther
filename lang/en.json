@@ -493,7 +493,7 @@
           "Name": "History tab x-axis mode",
           "Hint": "How the History graph's horizontal axis is laid out. Session-aware compresses idle gaps between play sessions, XP plots completed levels and also enables the XP guideline lines and XP figures, and date keeps real time.",
           "Date": "Date (real time)",
-          "Session": "Session-aware",
+          "Session": "Session-aware (default)",
           "Xp": "XP (completed levels)"
         },
         "HistoryAutoInterval": {

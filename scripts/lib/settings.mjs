@@ -12,6 +12,10 @@ import { createGuidelineComparison } from "./guideline-help.mjs";
 /** The module id, as declared in module.json. */
 export const MODULE_ID = "pf2e-wealther";
 
+/** History x-axis modes, with the session-aware view as the default. */
+export const DEFAULT_HISTORY_XAXIS_MODE = "session";
+export const HISTORY_XAXIS_MODES = Object.freeze(["session", "date", "xp"]);
+
 /** Setting keys (kept in one place so typos surface immediately). */
 export const SETTING = Object.freeze({
     autoExcludeCompanions: "autoExcludeCompanions",
@@ -80,7 +84,7 @@ export const SETTING_DEFAULTS = Object.freeze({
     colorBlindMode: "off",
     colorBlindUserColors: false,
 
-    historyXAxisMode: "session",
+    historyXAxisMode: DEFAULT_HISTORY_XAXIS_MODE,
     historyKeepBaseline: true,
     historyCompress: false,
 
@@ -150,6 +154,23 @@ export function setting(key) {
     if (value === undefined) value = SETTING_DEFAULTS[key];
     settingCache.set(key, value);
     return value;
+}
+
+/**
+ * Normalize a history x-axis mode, falling back to session-aware.
+ * @param {unknown} value
+ * @returns {"session"|"date"|"xp"}
+ */
+export function normalizeHistoryXAxisMode(value) {
+    return HISTORY_XAXIS_MODES.includes(value) ? value : DEFAULT_HISTORY_XAXIS_MODE;
+}
+
+/**
+ * Effective History tab x-axis mode for this user.
+ * @returns {"session"|"date"|"xp"}
+ */
+export function historyXAxisMode() {
+    return normalizeHistoryXAxisMode(setting(SETTING.historyXAxisMode));
 }
 
 /**
@@ -424,6 +445,9 @@ class ResetSettingsApp extends foundry.applications.api.ApplicationV2 {
                     }
                 }
             } finally {
+                // Clear the cache even if a hook is delayed or missing, so open
+                // views immediately pick up the reset defaults.
+                invalidateSettingCache();
                 if (button) button.disabled = false;
             }
             renderResult(changed, skipped);
@@ -433,8 +457,14 @@ class ResetSettingsApp extends foundry.applications.api.ApplicationV2 {
                     skipped: skipped.length,
                 }),
             );
-            // Close so the old values are not left on screen.
+            // Close the reset menu and the settings window behind it so the
+            // old values are not left on screen.
             this.close?.();
+            try {
+                game.settings?.sheet?.close?.();
+            } catch (error) {
+                console.warn("Wealther | Could not close the settings window", error);
+            }
         });
         return container;
     }
@@ -695,8 +725,8 @@ export function registerSettings() {
         type: String,
         default: SETTING_DEFAULTS.historyXAxisMode,
         choices: {
-            date: "WEALther.Settings.Module.HistoryXAxisMode.Date",
             session: "WEALther.Settings.Module.HistoryXAxisMode.Session",
+            date: "WEALther.Settings.Module.HistoryXAxisMode.Date",
             xp: "WEALther.Settings.Module.HistoryXAxisMode.Xp",
         },
     });

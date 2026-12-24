@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.24.1
+
+- Ensured the History tab x-axis defaults to session-aware everywhere, with Session-aware listed first and marked as the default. Setting changes and resets now clear the setting cache immediately so open views switch back right away.
+
+## 2.24.0
+
+- Expanded the macro API (`game.pf2eWealther`) with party/actor resolution, tab-specific window openers and closing, single-actor wealth, guideline/treasure helpers, full history management, consumable-log undo/reset, stash selling, settings access, rune-item checks and currency formatting.
+- Fixed module setting-change hooks to recognize `pf2e-wealther.*` keys so API and UI setting changes refresh open views reliably.
+
+## 2.23.2
+
+- Reset settings now closes the main settings window as well as the reset menu, so stale values are no longer shown.
+
 ## 2.23.1
 
 - Added a final Misc settings group for any ungrouped setting, and moved history compression into Wealth History.
